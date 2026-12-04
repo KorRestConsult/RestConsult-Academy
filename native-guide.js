@@ -76,13 +76,54 @@ function currentStep(){
  return null
 }
 let target=null,card=null,spot=null,frame=0,lastKey='',reveal=false;
+// History records actual presentation checkpoints, including steps on the same screen.
+// Only guide flags and navigation are restored; employee records, scores and checklists remain intact.
+const guideHistoryKey='ra-guide-checkpoints-v1';
+const guideFlags=['guideSales','guideManagerCheck','guideCheckedBar','guideRatingSeen','guideTrainingAttempt','guideAssignmentPreview','guideSelfSeen','guideBarSeen','guideHall','guideHallClosed','guideSchedule'];
 let views=[],restoring=false;
-const view=()=>({route:state.route,auth:state.auth,role:state.role,currentEmployee:state.currentEmployee,learnArea:state.learnArea,expandedKnowledgeKey:state.expandedKnowledgeKey});
-const viewKey=v=>[v.route,v.auth,v.role,v.currentEmployee].join('|');
-function remember(){const v=view();if(!restoring&&viewKey(v)!==viewKey(views.at(-1)||{}))views.push(v)}
+try{const saved=JSON.parse(sessionStorage.getItem(guideHistoryKey)||'[]');if(Array.isArray(saved))views=saved.slice(-40)}catch(e){}
+function saveViews(){try{sessionStorage.setItem(guideHistoryKey,JSON.stringify(views.slice(-40)))}catch(e){}}
+function resetViews(){views=[];saveViews()}
+const view=(s)=>({route:state.route,auth:state.auth,role:state.role,currentEmployee:state.currentEmployee,learnArea:state.learnArea,expandedKnowledgeKey:state.expandedKnowledgeKey,step:s.n,sel:s.sel,title:s.title,flags:Object.fromEntries(guideFlags.map(k=>[k,!!state[k]]))});
+const viewKey=v=>[v.route,v.auth,v.role,v.currentEmployee,v.step,v.sel,v.title].join('|');
+function remember(s){
+ if(restoring||modal()||!['home','employee-detail','roles','manager-pin','staff-pin','staff-select'].includes(state.route))return;
+ const v=view(s);
+ if(viewKey(v)!==viewKey(views.at(-1)||{})){views.push(v);views=views.slice(-40);saveViews()}
+}
+function restoreGuideFlags(v){for(const k of guideFlags)if(typeof v.flags?.[k]==='boolean')state[k]=v.flags[k]}
+function backDashboard(){
+ const s=currentStep();if(!s)return false;
+ const now=view(s);
+ const sameContext=v=>v.auth===now.auth&&v.role===now.role&&v.currentEmployee===now.currentEmployee&&['home','employee-detail'].includes(v.route);
+ let index=views.length-1;
+ while(index>=0&&viewKey(views[index])===viewKey(now))index--;
+ while(index>=0&&(!sameContext(views[index])||viewKey(views[index])===viewKey(now)))index--;
+ let prev=index>=0?views[index]:null;
+ // A visitor who refreshed mid-tour may not have an earlier checkpoint yet.
+ if(!prev&&state.route==='home'){
+  const flags={...now.flags};
+  if(state.auth==='manager'&&s.n===3){flags.guideSales=false;prev={...now,flags}}
+  else if(state.auth==='manager'&&s.n===4){flags.guideManagerCheck=false;flags.guideCheckedBar=false;prev={...now,flags}}
+  else if(state.auth==='staff'&&s.n===6&&state.guideSchedule){flags.guideSchedule=false;prev={...now,flags}}
+  else if(state.auth==='staff'&&s.n===6){flags.guideHall=false;flags.guideHallClosed=false;prev={...now,flags}}
+  else if(state.auth==='staff'&&s.n===5){flags.guideSelfSeen=false;flags.guideBarSeen=false;prev={...now,flags}}
+  else if(state.auth==='staff'&&s.n===4){flags.guideRatingSeen=false;prev={...now,flags}}
+ }
+ if(!prev)return false;
+ if(index>=0)views=views.slice(0,index+1);else resetViews();
+ restoring=true;
+ restoreGuideFlags(prev);
+ state.route=prev.route;state.learnArea=prev.learnArea;state.expandedKnowledgeKey=prev.expandedKnowledgeKey;
+ lastKey='';reveal=true;save();render();restoring=false;saveViews();schedule();return true
+}
 function goBack(){
  if(modal()&&state.studyAssignmentId&&document.querySelector('#modal .ra-study-facts')){closeModal();schedule();return}
- if(modal()&&learningSurface()){document.querySelector('#modal .closebtn')?.click();return}
+ if(modal()&&learningSurface()){
+  const v=views.at(-1);
+  if(['home','employee-detail'].includes(state.route)&&v&&v.route===state.route&&v.auth===state.auth&&v.currentEmployee===state.currentEmployee)restoreGuideFlags(v);
+  closeModal();save();lastKey='';reveal=true;schedule();return
+ }
  if(modal()){const t=state.assignedTests.find(x=>x.id===state.studyAssignmentId);if(t){const img=document.querySelector('#modal .ra-study-actions button');const match=img?.getAttribute('onclick')?.match(/markStudyItemAndNext\('([^']+)'\)/);const items=STOCK[t.area].filter(x=>x.block===t.block&&(!t.itemId||x.id===t.itemId));const i=items.findIndex(x=>x.id===match?.[1]);if(i>0){openMenu(items[i-1].id);return}state.studyAssignmentId=null;closeModal();state.route='home';save();render();return}closeModal();return}
  if(state.route==='slow-self-quiz'){raSelfReturn();return}
  if(state.route==='learn'&&state.studyAssignmentId){raStudyListBack();return}
@@ -90,12 +131,16 @@ function goBack(){
  if(state.route==='assigned-attestation'&&state.activeAttestation?.index>0){state.activeAttestation.index--;save();render();return}
  if(state.route==='roles'){window.RASalesIntro?.show();return}
  if(['assigned-test','assigned-test-result','assigned-attestation','assigned-attestation-result','learn'].includes(state.route)){state.route='home';state.studyAssignmentId=null;save();render();return}
- views.pop();let prev=views.pop();while(prev&&/quiz|assigned-|learn/.test(prev.route))prev=views.pop();
- if(!prev){prev={route:'roles',auth:null,role:null,currentEmployee:state.currentEmployee}}
- restoring=true;Object.assign(state,prev);state.studyAssignmentId=null;save();render();restoring=false;views.push(view());lastKey='';schedule()
+ if(['home','employee-detail'].includes(state.route)){backDashboard();return}
+ // Login screens can go back to an actually visited screen, never a fabricated start.
+ let i=views.length-1;while(i>=0&&views[i].route===state.route)i--;
+ const prev=views[i];if(!prev)return;
+ views=views.slice(0,i+1);restoring=true;
+ for(const k of ['route','auth','role','currentEmployee','learnArea','expandedKnowledgeKey'])state[k]=prev[k];
+ restoreGuideFlags(prev);state.studyAssignmentId=null;lastKey='';reveal=true;save();render();restoring=false;saveViews();schedule()
 }
-function clear(keepArrow=false){if(!keepArrow)window.RAPencil?.hide();target?.classList.remove('ra-native-target','ra-mobile-check-focus');document.getElementById('root')?.classList.remove('ra-mobile-guide-space');target=null;card?.remove();card=null;spot?.remove();spot=null}
-function finish(){clearReadingRail();clearHandoff();if(state.slowSelfQuiz?.guidedDishPreview){state.slowSelfQuiz=null;state.studyAssignmentId=state.resumeStudyAssignmentId||null;state.resumeStudyAssignmentId=null;state.route=state.studyAssignmentId?'learn':'home'}document.querySelectorAll('.ra-learning-note,.ra-reading-footer').forEach(n=>n.remove());document.body.classList.remove('ra-guide-reading');state.compactDemo=false;state.demoHandoff=null;localStorage.setItem('ra-tour:optout','1');save();clear();render()}
+function clear(keepArrow=false){if(!keepArrow)window.RAPencil?.hide();target?.classList.remove('ra-native-target','ra-mobile-check-focus');target?.style.removeProperty('--ra-guide-radius');document.getElementById('root')?.classList.remove('ra-mobile-guide-space');target=null;card?.remove();card=null;spot?.remove();spot=null}
+function finish(){resetViews();clearReadingRail();clearHandoff();if(state.slowSelfQuiz?.guidedDishPreview){state.slowSelfQuiz=null;state.studyAssignmentId=state.resumeStudyAssignmentId||null;state.resumeStudyAssignmentId=null;state.route=state.studyAssignmentId?'learn':'home'}document.querySelectorAll('.ra-learning-note,.ra-reading-footer').forEach(n=>n.remove());document.body.classList.remove('ra-guide-reading');state.compactDemo=false;state.demoHandoff=null;localStorage.setItem('ra-tour:optout','1');save();clear();render()}
 function launch(){window.RASalesIntro?.show();schedule()}
 // Scroll the actual scrolling container and cancel competing smooth navigation.
 const priorScroll=window.raScrollPage;
@@ -260,17 +305,24 @@ if(document.getElementById('raProductIntro')?.classList.contains('show')){clear(
 if(!guided()){clear();document.querySelectorAll('.role-card').forEach(b=>{b.disabled=false;b.removeAttribute('aria-disabled')});const root=document.getElementById('root');if(root&&!document.getElementById('raDemoLaunch')){const b=document.createElement('button');b.id='raDemoLaunch';b.className='primary';b.textContent='Начать демонстрацию';b.onclick=launch;root.prepend(b)}return}
 document.getElementById('raDemoLaunch')?.remove();
 let s=currentStep();if(!s){clear();return}
+remember(s);
 if(readingSurface){document.querySelectorAll('.ra-learning-note').forEach(n=>{if(!readingSurface.contains(n))n.remove()});learningNote(readingSurface,s);return}
 if(modal()&&!s.sel.startsWith('#modal')&&!s.sel.startsWith('[data-review-accept]')&&!s.sel.startsWith('[data-training-read]'))s=step('#modal .closebtn','Вернуться к демонстрации','Закройте это окно и продолжите по выделенной кнопке.',s.n);
 if(state.route==='roles'){document.querySelectorAll('.role-card').forEach((b,i)=>{const enabled=i===(state.guideManagerDone?1:0);b.disabled=!enabled;b.setAttribute('aria-disabled',String(!enabled))})}
 let el=[...document.querySelectorAll(s.sel)].find(e=>e.getBoundingClientRect().width>0&&!e.disabled);
 if(!el&&state.auth==='staff'&&state.route==='home'&&!state.guideTrainingAttempt&&s.n===3){state.guideTrainingAttempt=true;save();s=currentStep();el=[...document.querySelectorAll(s.sel)].find(e=>e.getBoundingClientRect().width>0&&!e.disabled)}
 if(!el){clear();if(!card){card=document.createElement('aside');card.id='raNativeGuide';document.body.append(card);card.style.left='16px';card.style.top='90px';card.innerHTML='<div class="ra-native-meta"><span>Демонстрация</span><button data-back>Назад</button><button data-quit>Выйти</button></div><h3>Продолжить</h3><p>Вернитесь к предыдущему экрану, чтобы продолжить обучение.</p>';card.querySelector('[data-back]').onclick=goBack;card.querySelector('[data-quit]').onclick=finish}return}
-const mobileAction=matchMedia('(max-width:767px)').matches&&!modal()&&!pinMode&&state.route!=='roles';
+const mobileViewport=matchMedia('(max-width:767px)').matches;
+const mobileAction=mobileViewport&&!modal()&&!pinMode&&state.route!=='roles';
 if(mobileAction&&el.matches('.area-top h3'))el=el.closest('.area-top')||el;
 document.getElementById('root')?.classList.toggle('ra-mobile-guide-space',mobileAction);
 const key=s.sel+'|'+s.title;
-if(target!==el){target?.classList.remove('ra-native-target','ra-mobile-check-focus');target=el;el.classList.add('ra-native-target');reveal=true}
+if(target!==el){
+ target?.classList.remove('ra-native-target','ra-mobile-check-focus');target?.style.removeProperty('--ra-guide-radius');
+ target=el;
+ el.style.setProperty('--ra-guide-radius',getComputedStyle(el).borderRadius||'10px');
+ el.classList.add('ra-native-target');reveal=true
+}
 const mobileChecks=mobileAction;
 el.classList.toggle('ra-mobile-check-focus',mobileAction);
 if(key!==lastKey){lastKey=key;reveal=true}
@@ -333,21 +385,22 @@ if(!inline){
  }
 }
 if(!spot){spot=document.createElement('div');spot.id='raNativeSpot';spot.setAttribute('aria-hidden','true');document.body.append(spot)}
-// Mobile spotlight uses the rendered SVG's client rectangle, not innerHeight.
-if(mobileAction){
+// Every mobile spotlight uses one viewport shade; the gold frame belongs to the real element.
+if(mobileViewport){
  if(spot.parentElement!==document.body)document.body.append(spot);
  spot.classList.add('ra-mobile-check-spot');
  spot.style.display='block';
- const bounds=el.getBoundingClientRect();
+ const focusEl=pinMode?document.getElementById('pinPanel')||el:panel||el;
+ const bounds=focusEl.getBoundingClientRect();
  const ns='http://www.w3.org/2000/svg';
  let svg=spot.firstElementChild;
  if(!svg){svg=document.createElementNS(ns,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','none');const path=document.createElementNS(ns,'path');path.setAttribute('fill','#151e18');path.setAttribute('fill-opacity','.44');path.setAttribute('fill-rule','evenodd');svg.append(path);spot.append(svg)}
  const sr=svg.getBoundingClientRect(),W=sr.width,H=sr.height,X=sr.left,Y=sr.top;
- let L=Math.max(X,bounds.left-3),T=Math.max(Y,bounds.top-3,safeTop-4),R=Math.min(X+W,bounds.right+3),B=Math.min(Y+H,bounds.bottom+3,safeBottom+4);
+ let L=Math.max(X,bounds.left),T=Math.max(Y,bounds.top),R=Math.min(X+W,bounds.right),B=Math.min(Y+H,bounds.bottom);
  if(rootRect){L=Math.max(L,rootRect.left);R=Math.min(R,rootRect.right);T=Math.max(T,rootRect.top);B=Math.min(B,rootRect.bottom)}
  if(W>0&&H>0){
   svg.setAttribute('viewBox',[X,Y,W,H].join(' '));
-  const radius=Math.max(0,Math.min(14,(R-L)/2,(B-T)/2));
+  const radius=Math.max(0,Math.min(parseFloat(getComputedStyle(focusEl).borderTopLeftRadius)||0,(R-L)/2,(B-T)/2));
   const outer='M'+X+' '+Y+' H'+(X+W)+' V'+(Y+H)+' H'+X+' Z';
   const hole=R>L&&B>T?` M${L+radius} ${T} H${R-radius} Q${R} ${T} ${R} ${T+radius} V${B-radius} Q${R} ${B} ${R-radius} ${B} H${L+radius} Q${L} ${B} ${L} ${B-radius} V${T+radius} Q${L} ${T} ${L+radius} ${T} Z`:'';
   svg.querySelector('path').setAttribute('d',outer+hole);
@@ -423,10 +476,10 @@ window.addEventListener('pageshow',()=>{schedule();setTimeout(schedule,180)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){schedule();setTimeout(schedule,180)}});
 window.addEventListener('ra-intro-change',schedule);window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,true);window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);
 const ae=activeEmployees;activeEmployees=function(){return ae().filter(e=>!guided()||e.role!=='Бармен')};
-const base=render;render=function(){recoverHandoff();base();if(guided()){remember();}schedule()};
+const base=render;render=function(){recoverHandoff();base();schedule()};
 const om=openModal,cm=closeModal;openModal=function(){clearReadingRail();om.apply(this,arguments);schedule()};closeModal=function(){clearReadingRail();cm.apply(this,arguments);schedule()};
 const reset=window.restartAcademyTour;
-window.restartAcademyTour=async function(){clearHandoff();state.compactDemo=true;state.compactVersion=9;views=[];state.shiftChecks={};state.miniTrainingRead={};['guideSales','guideHall','guideHallClosed','guideManagerCheck','guideCheckedBar','guideCheckedManager','guideManagerDone','guideStaffDone','guideRatingSeen','guideTrainingAttempt','guideAssignmentPreview','guideSelfSeen','guideBarSeen','guideMini','guideSchedule','guidePay'].forEach(k=>state[k]=false);lastKey='';await reset();schedule()};
+window.restartAcademyTour=async function(){clearHandoff();state.compactDemo=true;state.compactVersion=9;resetViews();state.shiftChecks={};state.miniTrainingRead={};['guideSales','guideHall','guideHallClosed','guideManagerCheck','guideCheckedBar','guideCheckedManager','guideManagerDone','guideStaffDone','guideRatingSeen','guideTrainingAttempt','guideAssignmentPreview','guideSelfSeen','guideBarSeen','guideMini','guideSchedule','guidePay'].forEach(k=>state[k]=false);lastKey='';await reset();schedule()};
 if(state.compactDemo&&state.compactVersion!==9){state.compactDemo=false;save()}
 render();
 })();
