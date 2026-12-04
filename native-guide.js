@@ -94,7 +94,7 @@ function goBack(){
  if(!prev){prev={route:'roles',auth:null,role:null,currentEmployee:state.currentEmployee}}
  restoring=true;Object.assign(state,prev);state.studyAssignmentId=null;save();render();restoring=false;views.push(view());lastKey='';schedule()
 }
-function clear(keepArrow=false){if(!keepArrow)window.RAPencil?.hide();target?.classList.remove('ra-native-target');target=null;card?.remove();card=null;spot?.remove();spot=null}
+function clear(keepArrow=false){if(!keepArrow)window.RAPencil?.hide();target?.classList.remove('ra-native-target','ra-mobile-check-focus');target=null;card?.remove();card=null;spot?.remove();spot=null}
 function finish(){clearReadingRail();clearHandoff();if(state.slowSelfQuiz?.guidedDishPreview){state.slowSelfQuiz=null;state.studyAssignmentId=state.resumeStudyAssignmentId||null;state.resumeStudyAssignmentId=null;state.route=state.studyAssignmentId?'learn':'home'}document.querySelectorAll('.ra-learning-note,.ra-reading-footer').forEach(n=>n.remove());document.body.classList.remove('ra-guide-reading');state.compactDemo=false;state.demoHandoff=null;localStorage.setItem('ra-tour:optout','1');save();clear();render()}
 function launch(){window.RASalesIntro?.show();schedule()}
 // Scroll the actual scrolling container and cancel competing smooth navigation.
@@ -267,7 +267,9 @@ let el=[...document.querySelectorAll(s.sel)].find(e=>e.getBoundingClientRect().w
 if(!el&&state.auth==='staff'&&state.route==='home'&&!state.guideTrainingAttempt&&s.n===3){state.guideTrainingAttempt=true;save();s=currentStep();el=[...document.querySelectorAll(s.sel)].find(e=>e.getBoundingClientRect().width>0&&!e.disabled)}
 if(!el){clear();if(!card){card=document.createElement('aside');card.id='raNativeGuide';document.body.append(card);card.style.left='16px';card.style.top='90px';card.innerHTML='<div class="ra-native-meta"><span>Демонстрация</span><button data-back>Назад</button><button data-quit>Выйти</button></div><h3>Продолжить</h3><p>Вернитесь к предыдущему экрану, чтобы продолжить обучение.</p>';card.querySelector('[data-back]').onclick=goBack;card.querySelector('[data-quit]').onclick=finish}return}
 const key=s.sel+'|'+s.title;
-if(target!==el){target?.classList.remove('ra-native-target');target=el;el.classList.add('ra-native-target');reveal=true}
+if(target!==el){target?.classList.remove('ra-native-target','ra-mobile-check-focus');target=el;el.classList.add('ra-native-target');reveal=true}
+const mobileChecks=matchMedia('(max-width:767px)').matches&&state.auth==='manager'&&s.n===3&&!modal()&&el.matches('.ra-ops-tile[onclick="raOpsChecks()"]');
+el.classList.toggle('ra-mobile-check-focus',mobileChecks);
 if(key!==lastKey){lastKey=key;reveal=true}
 if(!card){card=document.createElement('aside');card.id='raNativeGuide';document.body.append(card)}
 const chapter=state.auth==='manager'||state.route==='manager-pin'||(state.route==='roles'&&!state.guideManagerDone)?'Управляющий':'Официант';const max=6;
@@ -286,7 +288,10 @@ if(reveal){
  const reading=modal()&&el.closest('.ra-study-actions');
  if(!reading){
   const scrollTarget=pinMode?document.getElementById('pinPanel')||el:el;
-  if(moveIntoSafeArea(scrollTarget,safeTop,safeBottom)){
+  if(mobileChecks){
+   scrollTarget.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});
+   requestAnimationFrame(schedule);setTimeout(schedule,100);setTimeout(schedule,350);
+  }else if(moveIntoSafeArea(scrollTarget,safeTop,safeBottom)){
    requestAnimationFrame(schedule);
   }
  }
@@ -314,6 +319,15 @@ if(!pos){
 }
 if(!inline){card.style.left=pos.x+'px';card.style.top=pos.y+'px'}
 if(!spot){spot=document.createElement('div');spot.id='raNativeSpot';spot.setAttribute('aria-hidden','true');document.body.append(spot)}
+// On mobile Safari, anchor the spotlight to the actual scrollable checklist tile.
+if(mobileChecks){
+ if(spot.parentElement!==el)el.append(spot);
+ spot.classList.add('ra-mobile-check-spot');
+ spot.style.display='block';
+ spot.style.borderRadius='18px';
+}else{
+ if(spot.parentElement!==document.body)document.body.append(spot);
+ spot.classList.remove('ra-mobile-check-spot');
 const focus=pinMode?document.getElementById('pinPanel').getBoundingClientRect():panel?.getBoundingClientRect()||r;
 let l=Math.max(4,focus.left-6),t=Math.max(modal()?4:safeTop,focus.top-6),right=Math.min(vw-4,focus.right+6),bottom=Math.min(vh-4,focus.bottom+6);
 for(let p=panel?panel.parentElement:el.parentElement;p&&p!==document.body;p=p.parentElement){
@@ -324,6 +338,7 @@ for(let p=panel?panel.parentElement:el.parentElement;p&&p!==document.body;p=p.pa
 spot.style.display=right>l&&bottom>t?'block':'none';
 Object.assign(spot.style,{left:l+'px',top:t+'px',width:Math.max(0,right-l)+'px',height:Math.max(0,bottom-t)+'px'});
 spot.style.borderRadius=Math.min(18,Math.max(7,r.height/4))+'px';
+}
 let arrowTarget=card.querySelector('[data-finish],[data-rating-next]')||el;
 if(el.matches('.pin-keypad')){
  const pin=state.route==='manager-pin'?(state.managerPin||'0000'):(current().pin||'1111');
