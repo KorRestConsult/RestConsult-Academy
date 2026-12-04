@@ -163,6 +163,7 @@ function goBack(){
 }
 function clear(keepArrow=false){if(!keepArrow)window.RAPencil?.hide();target?.classList.remove('ra-native-target','ra-mobile-check-focus');target?.style.removeProperty('--ra-guide-radius');document.getElementById('root')?.classList.remove('ra-mobile-guide-space');target=null;card?.remove();card=null;spot?.remove();spot=null}
 function unlockFreeMode(){
+ document.body.classList.add('ra-free-navigation');
  document.documentElement.classList.remove('ra-tour-lock','ra-intro-lock','ra-guided','ra-native-guided','ra-guide-reading','ra-staff-reading','ra-guide-pin');
  document.body.classList.remove('ra-tour-lock','ra-intro-lock','ra-guided','ra-native-guided','ra-guide-reading','ra-staff-reading','ra-guide-pin');
  document.getElementById('root')?.classList.remove('ra-mobile-guide-space');
@@ -343,7 +344,7 @@ function staffLearningNote(surface,s){
 }
 function learningNote(surface,s){staffLearningNote(surface,s)}
 function place(){
-frame=0;recoverHandoff();document.body.classList.toggle('ra-native-guided',guided());
+frame=0;recoverHandoff();document.body.classList.toggle('ra-free-navigation',!guided());document.body.classList.toggle('ra-native-guided',guided());
 const readingSurface=guided()?learningSurface():null;document.body.classList.toggle('ra-guide-reading',!!readingSurface);document.body.classList.toggle('ra-staff-reading',!!readingSurface&&state.auth==='staff');
 if(!readingSurface){clearReadingRail();document.querySelectorAll('.ra-learning-note,.ra-reading-footer,.ra-local-cue,.ra-staff-pointer').forEach(n=>n.remove());document.querySelectorAll('.ra-staff-focus,.ra-long-arrow-target').forEach(n=>n.classList.remove('ra-staff-focus','ra-long-arrow-target'))}
 const pinMode=['manager-pin','staff-pin'].includes(state.route);document.body.classList.toggle('ra-guide-pin',guided()&&pinMode);document.documentElement.style.setProperty('--ra-visible-height',(window.visualViewport?.height||innerHeight)+'px');
@@ -493,6 +494,34 @@ if((obstruction&&arrowTarget.contains(obstruction))||arrowTarget.contains(card)|
 function pinModeRoute(){return ['manager-pin','staff-pin'].includes(state.route)}
 function rSelfResult(e){return state.route==='slow-self-quiz'&&state.slowSelfQuiz&&!state.slowSelfQuiz.itemId&&state.slowSelfQuiz.index>=state.slowSelfQuiz.questions.length&&e.target.closest('[data-self-request],[data-self-return]')}
 function schedule(){if(!frame)frame=requestAnimationFrame(place)}
+// Native navigation has its own touch/click path after the demo. No guide gate or stale inline target.
+function freeNavAction(action,button,event){
+ if(state.auth==='staff'){
+  if(action==="go('home')"){go('home');return true}
+  if(action==="state.learnArea='kitchen';go('learn')"){state.learnArea='kitchen';go('learn');return true}
+  if(action==="state.learnArea='bar';go('learn')"){state.learnArea='bar';go('learn');return true}
+ }
+ if(action==='goRoles()'){goRoles();return true}
+ if(typeof button.onclick==='function'){button.onclick.call(button,event);return true}
+ return false
+}
+let freeNavTouch=null;
+function handleFreeNav(event){
+ const button=event.target?.closest?.('#nav button');
+ if(!button||button.disabled||guided()||!state.auth||modal()||document.getElementById('raProductIntro')?.classList.contains('show')||document.getElementById('korrestAbout')?.classList.contains('show'))return;
+ const action=button.getAttribute('onclick')||'';
+ if(!action)return;
+ if(event.type==='click'&&freeNavTouch?.action===action&&Date.now()-freeNavTouch.time<450){event.preventDefault();event.stopImmediatePropagation();return}
+ if(event.type==='touchend'){
+  if(event.changedTouches?.length!==1)return;
+  freeNavTouch={action,time:Date.now()};
+ }
+ event.preventDefault();event.stopImmediatePropagation();
+ clearHandoff();unlockFreeMode();
+ freeNavAction(action,button,event);
+}
+document.addEventListener('touchend',handleFreeNav,{capture:true,passive:false});
+document.addEventListener('click',handleFreeNav,true);
 document.addEventListener('click',e=>{
 if(e.target.closest('.tour-launch')){e.preventDefault();e.stopImmediatePropagation();launch();return}
 if(!guided()||document.getElementById('raProductIntro')?.classList.contains('show'))return;

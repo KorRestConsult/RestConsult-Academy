@@ -61,6 +61,12 @@
 
 
 
+<style>
+body.ra-free-navigation:not(.ra-native-guided):not(.ra-guided) #nav:not(:empty){visibility:visible!important;pointer-events:auto!important}
+body.ra-free-navigation:not(.ra-native-guided):not(.ra-guided) #nav button{pointer-events:auto!important;touch-action:manipulation!important}
+body.ra-free-navigation:not(.ra-native-guided) .modal-wrap:not(.open){display:none!important;pointer-events:none!important}
+body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-navigation:not(.ra-native-guided) .ra-product-intro:not(.show),body.ra-free-navigation:not(.ra-native-guided) .ra-sales-finale:not(.show){pointer-events:none!important;visibility:hidden!important}
+</style>
 </head>
 <body>
 <div id="korrestBoot" aria-label="Загрузка KORREST AI">
@@ -106,6 +112,6 @@
 <script src="shift-checklists.js?v=1"></script>
 <script src="shift-operations.js?v=20261125-cycle-1"></script>
 <script src="dish-training.js?v=20261125-cycle-1"></script>
-<script src="learning-workflow.js?v=3"></script><script src="role-scenarios.js?v=20261125-cycle-1"></script><script src="self-learning.js?v=20261125-cycle-1"></script><script src="pencil-guide.js?v=20261204-mobile-guide-3"></script><script src="native-guide.js?v=20261204-mobile-guide-5"></script>
+<script src="learning-workflow.js?v=3"></script><script src="role-scenarios.js?v=20261125-cycle-1"></script><script src="self-learning.js?v=20261125-cycle-1"></script><script src="pencil-guide.js?v=20261204-mobile-guide-3"></script><script src="native-guide.js?v=20261204-free-nav-6"></script>
 </body>
 </html>
