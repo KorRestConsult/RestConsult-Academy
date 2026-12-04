@@ -495,7 +495,26 @@ function pinModeRoute(){return ['manager-pin','staff-pin'].includes(state.route)
 function rSelfResult(e){return state.route==='slow-self-quiz'&&state.slowSelfQuiz&&!state.slowSelfQuiz.itemId&&state.slowSelfQuiz.index>=state.slowSelfQuiz.questions.length&&e.target.closest('[data-self-request],[data-self-return]')}
 function schedule(){if(!frame)frame=requestAnimationFrame(place)}
 // Native navigation has its own touch/click path after the demo. No guide gate or stale inline target.
+// Manager shortcuts reuse the existing sections and reports.
+window.raManagerNavSection=function(section){
+ if(state.auth!=='manager'||guided())return;
+ const selector=section==='archive'?'#archiveBox':section==='training'?'.ra-workflow-manager':null;
+ if(!selector)return;
+ if(state.route!=='home')go('home');
+ const node=document.querySelector(selector);
+ if(node){node.scrollIntoView({block:'start',behavior:'auto'});return}
+ if(section==='training')showToast('Пока нет заданий и запросов на аттестацию');
+};
 function freeNavAction(action,button,event){
+ if(state.auth==='manager'){
+  if(action==="go('home')"){go('home');return true}
+  if(action==="raOpsFinance()"){window.raOpsFinance();return true}
+  if(action==="raOpsChecks()"){window.raOpsChecks();return true}
+  if(action==="raOpsSchedule()"){window.raOpsSchedule();return true}
+  if(action==="raManagerNavSection('training')"){window.raManagerNavSection('training');return true}
+  if(action==="raManagerNavSection('archive')"){window.raManagerNavSection('archive');return true}
+  if(action==="openEmployeeForm()"){openEmployeeForm();return true}
+ }
  if(state.auth==='staff'){
   if(action==="go('home')"){go('home');return true}
   if(action==="state.learnArea='kitchen';go('learn')"){state.learnArea='kitchen';go('learn');return true}
