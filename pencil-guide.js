@@ -81,7 +81,14 @@
   const left=[ex-u[0]*h+n[0]*h*.55,ey-u[1]*h+n[1]*h*.55];
   const right=[ex-u[0]*h*.68-n[0]*h*.65,ey-u[1]*h*.68-n[1]*h*.65];
   const arrow='M '+pt(left)+' Q '+pt([ex-u[0]*h*.32+n[0]*h*.15,ey-u[1]*h*.32+n[1]*h*.15])+' '+pt([ex,ey])+' Q '+pt([ex-u[0]*h*.22-n[0]*h*.29,ey-u[1]*h*.22-n[1]*h*.29])+' '+pt(right);
-  layer.setAttribute('viewBox','0 0 '+vw+' '+vh);
+  if(matchMedia('(max-width:767px)').matches){
+   const sr=layer.getBoundingClientRect();
+   layer.setAttribute('preserveAspectRatio','none');
+   layer.setAttribute('viewBox',[sr.left,sr.top,sr.width||vw,sr.height||vh].join(' '));
+  }else{
+   layer.removeAttribute('preserveAspectRatio');
+   layer.setAttribute('viewBox','0 0 '+vw+' '+vh);
+  }
   lines.forEach(p=>p.setAttribute('d',d));head.forEach(p=>p.setAttribute('d',arrow));
   layer.style.visibility='visible';
   if(last!==token){

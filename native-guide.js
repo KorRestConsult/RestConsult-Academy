@@ -94,7 +94,7 @@ function goBack(){
  if(!prev){prev={route:'roles',auth:null,role:null,currentEmployee:state.currentEmployee}}
  restoring=true;Object.assign(state,prev);state.studyAssignmentId=null;save();render();restoring=false;views.push(view());lastKey='';schedule()
 }
-function clear(keepArrow=false){if(!keepArrow)window.RAPencil?.hide();target?.classList.remove('ra-native-target','ra-mobile-check-focus');target=null;card?.remove();card=null;spot?.remove();spot=null}
+function clear(keepArrow=false){if(!keepArrow)window.RAPencil?.hide();target?.classList.remove('ra-native-target','ra-mobile-check-focus');document.getElementById('root')?.classList.remove('ra-mobile-guide-space');target=null;card?.remove();card=null;spot?.remove();spot=null}
 function finish(){clearReadingRail();clearHandoff();if(state.slowSelfQuiz?.guidedDishPreview){state.slowSelfQuiz=null;state.studyAssignmentId=state.resumeStudyAssignmentId||null;state.resumeStudyAssignmentId=null;state.route=state.studyAssignmentId?'learn':'home'}document.querySelectorAll('.ra-learning-note,.ra-reading-footer').forEach(n=>n.remove());document.body.classList.remove('ra-guide-reading');state.compactDemo=false;state.demoHandoff=null;localStorage.setItem('ra-tour:optout','1');save();clear();render()}
 function launch(){window.RASalesIntro?.show();schedule()}
 // Scroll the actual scrolling container and cancel competing smooth navigation.
@@ -266,10 +266,13 @@ if(state.route==='roles'){document.querySelectorAll('.role-card').forEach((b,i)=
 let el=[...document.querySelectorAll(s.sel)].find(e=>e.getBoundingClientRect().width>0&&!e.disabled);
 if(!el&&state.auth==='staff'&&state.route==='home'&&!state.guideTrainingAttempt&&s.n===3){state.guideTrainingAttempt=true;save();s=currentStep();el=[...document.querySelectorAll(s.sel)].find(e=>e.getBoundingClientRect().width>0&&!e.disabled)}
 if(!el){clear();if(!card){card=document.createElement('aside');card.id='raNativeGuide';document.body.append(card);card.style.left='16px';card.style.top='90px';card.innerHTML='<div class="ra-native-meta"><span>Демонстрация</span><button data-back>Назад</button><button data-quit>Выйти</button></div><h3>Продолжить</h3><p>Вернитесь к предыдущему экрану, чтобы продолжить обучение.</p>';card.querySelector('[data-back]').onclick=goBack;card.querySelector('[data-quit]').onclick=finish}return}
+const mobileAction=matchMedia('(max-width:767px)').matches&&!modal()&&!pinMode&&state.route!=='roles';
+if(mobileAction&&el.matches('.area-top h3'))el=el.closest('.area-top')||el;
+document.getElementById('root')?.classList.toggle('ra-mobile-guide-space',mobileAction);
 const key=s.sel+'|'+s.title;
 if(target!==el){target?.classList.remove('ra-native-target','ra-mobile-check-focus');target=el;el.classList.add('ra-native-target');reveal=true}
-const mobileChecks=matchMedia('(max-width:767px)').matches&&state.auth==='manager'&&s.n===3&&!modal()&&el.matches('.ra-ops-tile[onclick="raOpsChecks()"]');
-el.classList.toggle('ra-mobile-check-focus',mobileChecks);
+const mobileChecks=mobileAction;
+el.classList.toggle('ra-mobile-check-focus',mobileAction);
 if(key!==lastKey){lastKey=key;reveal=true}
 if(!card){card=document.createElement('aside');card.id='raNativeGuide';document.body.append(card)}
 const chapter=state.auth==='manager'||state.route==='manager-pin'||(state.route==='roles'&&!state.guideManagerDone)?'Управляющий':'Официант';const max=6;
@@ -282,14 +285,18 @@ const nav=document.getElementById('nav'),topbar=document.querySelector('.top');
 const nr=nav?.getBoundingClientRect(),tr=topbar?.getBoundingClientRect();
 const bottomNav=!modal()&&nr&&nr.height>0&&nr.width>nr.height*1.5&&nr.top>viewportTop+(viewportBottom-viewportTop)*.5;
 const safeTop=modal()?viewportTop+14:Math.max(viewportTop+14,(tr?.bottom||0)+12);
-const safeBottom=bottomNav?Math.min(viewportBottom-16,nr.top-16):viewportBottom-16;
+const rootRect=mobileAction&&document.getElementById('root')?.contains(el)?document.getElementById('root').getBoundingClientRect():null;
+const safeBottom=Math.min(bottomNav?Math.min(viewportBottom-16,nr.top-16):viewportBottom-16,rootRect?rootRect.bottom-12:Infinity);
 if(reveal){
  reveal=false;
  const reading=modal()&&el.closest('.ra-study-actions');
  if(!reading){
   const scrollTarget=pinMode?document.getElementById('pinPanel')||el:el;
   if(mobileChecks){
-   scrollTarget.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});
+   // Leave enough room for both the green explanation and the target.
+   const h=card.offsetHeight, available=safeBottom-safeTop;
+   const bandTop=available>h+scrollTarget.getBoundingClientRect().height+32?safeTop+h+24:safeTop;
+   moveIntoSafeArea(scrollTarget,bandTop,safeBottom);
    requestAnimationFrame(schedule);setTimeout(schedule,100);setTimeout(schedule,350);
   }else if(moveIntoSafeArea(scrollTarget,safeTop,safeBottom)){
    requestAnimationFrame(schedule);
@@ -317,24 +324,34 @@ if(!pos){
  const overlap=c=>Math.max(0,Math.min(c.x+w,bounds.right)-Math.max(c.x,bounds.left))*Math.max(0,Math.min(c.y+h,bounds.bottom)-Math.max(c.y,bounds.top));
  pos=candidates.map(c=>({x:clamp(c.x,12,vw-w-12),y:clamp(c.y,safeTop,Math.max(safeTop,vh-h-12))})).sort((a,b)=>overlap(a)-overlap(b))[0]
 }
-if(!inline){card.style.left=pos.x+'px';card.style.top=pos.y+'px'}
+if(!inline){
+ card.style.left=pos.x+'px';card.style.top=pos.y+'px';
+ if(mobileAction){
+  const actual=card.getBoundingClientRect();
+  if(Math.abs(actual.left-pos.x)>1)card.style.left=(pos.x+pos.x-actual.left)+'px';
+  if(Math.abs(actual.top-pos.y)>1)card.style.top=(pos.y+pos.y-actual.top)+'px';
+ }
+}
 if(!spot){spot=document.createElement('div');spot.id='raNativeSpot';spot.setAttribute('aria-hidden','true');document.body.append(spot)}
-// Keep the mobile checklist shade outside every scroll/paint clipping ancestor.
-// The outline remains attached to the real button; the SVG uses the arrow's viewport coordinates.
-if(mobileChecks){
+// Mobile spotlight uses the rendered SVG's client rectangle, not innerHeight.
+if(mobileAction){
  if(spot.parentElement!==document.body)document.body.append(spot);
  spot.classList.add('ra-mobile-check-spot');
- const bounds=el.getBoundingClientRect(),H=innerHeight;
- const L=Math.max(0,bounds.left-5),T=Math.max(0,bounds.top-5),R=Math.min(vw,bounds.right+5),B=Math.min(H,bounds.bottom+5);
- const radius=Math.min(16,(R-L)/2,(B-T)/2);
- if(R>L&&B>T){
-  spot.style.display='block';
-  const ns='http://www.w3.org/2000/svg';
-  let svg=spot.firstElementChild;
-  if(!svg){svg=document.createElementNS(ns,'svg');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(ns,'path');path.setAttribute('fill','#151e18');path.setAttribute('fill-opacity','.44');path.setAttribute('fill-rule','evenodd');svg.append(path);spot.append(svg)}
-  svg.setAttribute('viewBox','0 0 '+vw+' '+H);
-  svg.querySelector('path').setAttribute('d',`M0 0 H${vw} V${H} H0 Z M${L+radius} ${T} H${R-radius} Q${R} ${T} ${R} ${T+radius} V${B-radius} Q${R} ${B} ${R-radius} ${B} H${L+radius} Q${L} ${B} ${L} ${B-radius} V${T+radius} Q${L} ${T} ${L+radius} ${T} Z`);
- }else spot.style.display='none';
+ spot.style.display='block';
+ const bounds=el.getBoundingClientRect();
+ const ns='http://www.w3.org/2000/svg';
+ let svg=spot.firstElementChild;
+ if(!svg){svg=document.createElementNS(ns,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','none');const path=document.createElementNS(ns,'path');path.setAttribute('fill','#151e18');path.setAttribute('fill-opacity','.44');path.setAttribute('fill-rule','evenodd');svg.append(path);spot.append(svg)}
+ const sr=svg.getBoundingClientRect(),W=sr.width,H=sr.height,X=sr.left,Y=sr.top;
+ let L=Math.max(X,bounds.left-3),T=Math.max(Y,bounds.top-3,safeTop-4),R=Math.min(X+W,bounds.right+3),B=Math.min(Y+H,bounds.bottom+3,safeBottom+4);
+ if(rootRect){L=Math.max(L,rootRect.left);R=Math.min(R,rootRect.right);T=Math.max(T,rootRect.top);B=Math.min(B,rootRect.bottom)}
+ if(W>0&&H>0){
+  svg.setAttribute('viewBox',[X,Y,W,H].join(' '));
+  const radius=Math.max(0,Math.min(14,(R-L)/2,(B-T)/2));
+  const outer='M'+X+' '+Y+' H'+(X+W)+' V'+(Y+H)+' H'+X+' Z';
+  const hole=R>L&&B>T?` M${L+radius} ${T} H${R-radius} Q${R} ${T} ${R} ${T+radius} V${B-radius} Q${R} ${B} ${R-radius} ${B} H${L+radius} Q${L} ${B} ${L} ${B-radius} V${T+radius} Q${L} ${T} ${L+radius} ${T} Z`:'';
+  svg.querySelector('path').setAttribute('d',outer+hole);
+ }
 }else{
  if(spot.parentElement!==document.body)document.body.append(spot);
  if(spot.classList.contains('ra-mobile-check-spot'))spot.replaceChildren();
@@ -378,7 +395,7 @@ if(e.target.closest('.tour-launch')){e.preventDefault();e.stopImmediatePropagati
 if(!guided()||document.getElementById('raProductIntro')?.classList.contains('show'))return;
 if(e.target.closest('#raNativeGuide,.ra-learning-note'))return;
 const surface=learningSurface();
-const allowed=(target?.isConnected&&(target.contains(e.target)||(target.matches('.area-top h3')&&target.closest('.area-card')?.contains(e.target))))||(surface&&surface.contains(e.target));
+const allowed=(target?.isConnected&&(target.contains(e.target)||(target.matches('.area-top,.area-top h3')&&target.closest('.area-card')?.contains(e.target))))||(surface&&surface.contains(e.target));
 const modalClose=modal()&&e.target.closest('#modal .closebtn');
 const pinBack=pinModeRoute()&&e.target.closest('.pin-back');
 const menuChoice=state.route==='learn'&&!modal()&&e.target.closest('.toolbar .chip,#menuBlock .menu-card,#menuBlock [data-self-block],#menuBlock [data-dish-test],.head button,.ra-assigned-menu button');
