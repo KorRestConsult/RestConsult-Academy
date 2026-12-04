@@ -319,14 +319,25 @@ if(!pos){
 }
 if(!inline){card.style.left=pos.x+'px';card.style.top=pos.y+'px'}
 if(!spot){spot=document.createElement('div');spot.id='raNativeSpot';spot.setAttribute('aria-hidden','true');document.body.append(spot)}
-// On mobile Safari, anchor the spotlight to the actual scrollable checklist tile.
+// Keep the mobile checklist shade outside every scroll/paint clipping ancestor.
+// The outline remains attached to the real button; the SVG uses the arrow's viewport coordinates.
 if(mobileChecks){
- if(spot.parentElement!==el)el.append(spot);
+ if(spot.parentElement!==document.body)document.body.append(spot);
  spot.classList.add('ra-mobile-check-spot');
- spot.style.display='block';
- spot.style.borderRadius='18px';
+ const bounds=el.getBoundingClientRect(),H=innerHeight;
+ const L=Math.max(0,bounds.left-5),T=Math.max(0,bounds.top-5),R=Math.min(vw,bounds.right+5),B=Math.min(H,bounds.bottom+5);
+ const radius=Math.min(16,(R-L)/2,(B-T)/2);
+ if(R>L&&B>T){
+  spot.style.display='block';
+  const ns='http://www.w3.org/2000/svg';
+  let svg=spot.firstElementChild;
+  if(!svg){svg=document.createElementNS(ns,'svg');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(ns,'path');path.setAttribute('fill','#151e18');path.setAttribute('fill-opacity','.44');path.setAttribute('fill-rule','evenodd');svg.append(path);spot.append(svg)}
+  svg.setAttribute('viewBox','0 0 '+vw+' '+H);
+  svg.querySelector('path').setAttribute('d',`M0 0 H${vw} V${H} H0 Z M${L+radius} ${T} H${R-radius} Q${R} ${T} ${R} ${T+radius} V${B-radius} Q${R} ${B} ${R-radius} ${B} H${L+radius} Q${L} ${B} ${L} ${B-radius} V${T+radius} Q${L} ${T} ${L+radius} ${T} Z`);
+ }else spot.style.display='none';
 }else{
  if(spot.parentElement!==document.body)document.body.append(spot);
+ if(spot.classList.contains('ra-mobile-check-spot'))spot.replaceChildren();
  spot.classList.remove('ra-mobile-check-spot');
 const focus=pinMode?document.getElementById('pinPanel').getBoundingClientRect():panel?.getBoundingClientRect()||r;
 let l=Math.max(4,focus.left-6),t=Math.max(modal()?4:safeTop,focus.top-6),right=Math.min(vw-4,focus.right+6),bottom=Math.min(vh-4,focus.bottom+6);
