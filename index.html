@@ -85,6 +85,50 @@ body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-
 #nav:has([data-manager-nav]) button svg{width:20px;height:20px}
 }
 </style>
+<style>
+/* Manager roster only: the existing modal becomes a monthly drawer. */
+#modalWrap.open:has(.ra-team-month){align-items:flex-end!important;padding:0!important}
+#modal:has(.ra-team-month){width:min(980px,100%)!important;max-width:980px!important;height:min(86dvh,780px)!important;max-height:86dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:20px 16px max(16px,env(safe-area-inset-bottom))!important;border-radius:26px 26px 0 0!important;animation:raTeamDrawerIn .28s ease-out}
+#modal:has(.ra-team-month)>.modal-head{flex:0 0 auto;margin:0 0 10px!important;padding-top:8px!important;position:relative!important;top:auto!important}
+.ra-team-month{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;gap:8px;color:#25382d}
+.ra-tm-grip{position:absolute;top:-82px;left:50%;transform:translateX(-50%);width:32px;height:4px;border-radius:4px;background:#d3d5ca;pointer-events:none}
+.ra-tm-head{flex:0 0 auto}
+.ra-tm-month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.ra-tm-month h3{margin:0;text-transform:capitalize;font:500 25px/1.1 Baskerville,Georgia,serif;text-align:center}
+.ra-tm-month button{min-width:44px;min-height:44px;padding:4px 10px;font-size:26px}
+.ra-tm-filters{display:flex;gap:6px;margin-bottom:12px}
+.ra-tm-filter{flex:1;min-width:0;min-height:38px;border:1px solid #d8ddcf;border-radius:12px;background:#f5f4ed;color:#405343;font-size:12px;padding:6px 5px}
+.ra-tm-filter.on{background:#284c39;color:#fffdf8;border-color:#284c39}
+.ra-tm-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ra-tm-summary>div{background:#f3f1e8;border:1px solid #e0e0d3;border-radius:12px;padding:9px 10px;min-width:0}
+.ra-tm-summary span{font-size:11px;color:#59665b;display:block}
+.ra-tm-summary strong{font:500 27px/1.15 Baskerville,Georgia,serif;color:#284c39;display:block;margin-top:3px}
+.ra-tm-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:11px;color:#59665b}
+.ra-tm-legend span{display:inline-flex;align-items:center;gap:5px}
+.ra-tm-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.ra-tm-legend .working{background:#284c39}.ra-tm-legend .rest{background:#e8e8df}.ra-tm-legend .today{background:#fffdf8;border:2px solid #bc9a57}
+.ra-tm-hint,.ra-tm-demo{font-size:11px!important;color:#59665b!important;margin:0!important;flex:0 0 auto}
+.ra-tm-scroll{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;border:1px solid #dadfd3;border-radius:12px;background:#fffdf8}
+.ra-tm-table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%;margin:0;font-size:12px}
+.ra-tm-table th,.ra-tm-table td{box-sizing:border-box;padding:5px;border-right:1px solid #e5e6db;border-bottom:1px solid #e5e6db;text-align:center;width:51px;min-width:51px;max-width:51px;vertical-align:middle}
+.ra-tm-table thead th{position:sticky;top:0;z-index:3;background:#f3f1e8;font-weight:600;height:46px}
+.ra-tm-table thead th small{display:block;color:#697466;font-size:10px}
+.ra-tm-table thead th b{font-size:14px}
+.ra-tm-table th:first-child{position:sticky;left:0;z-index:2;background:#fffdf8;text-align:left;width:132px;min-width:132px;max-width:132px;padding:8px 9px;white-space:normal;overflow-wrap:anywhere;box-shadow:3px 0 5px #25382d0c}
+.ra-tm-table thead th:first-child{z-index:4;background:#f3f1e8}
+.ra-tm-table tbody th b{display:block;font-size:12px;line-height:1.2}
+.ra-tm-table tbody th small{display:block;font-size:10px;color:#697466;line-height:1.3;margin-top:3px;font-weight:400}
+.ra-tm-table td{height:56px}
+.ra-tm-table thead th.ra-tm-weekend{background:#e9ebdf}
+.ra-tm-table .ra-tm-today{background:#f6eed9!important}
+.ra-tm-table thead .ra-tm-today{box-shadow:inset 0 -3px #bc9a57}
+.ra-tm-cell{height:32px;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:11px;white-space:nowrap;font-weight:600}
+.ra-tm-cell.working{background:#284c39;color:#fffdf8}.ra-tm-cell.rest{background:#eeeee6;color:#788071;font-weight:400}
+@keyframes raTeamDrawerIn{from{transform:translateY(24px);opacity:.7}to{transform:translateY(0);opacity:1}}
+@media(max-width:767px){#modal:has(.ra-team-month){height:87dvh!important;max-height:87dvh!important;padding:16px 12px max(12px,env(safe-area-inset-bottom))!important}.ra-tm-grip{display:none}.ra-tm-month h3{font-size:22px}.ra-tm-table th:first-child{width:124px;min-width:124px;max-width:124px}}
+@media(max-height:580px){#modal:has(.ra-team-month){height:94dvh!important;max-height:94dvh!important}.ra-tm-summary>div{padding:5px 8px}.ra-tm-summary strong{font-size:21px}.ra-tm-legend{margin-top:5px}.ra-tm-filters{margin-bottom:5px}.ra-tm-month{margin-bottom:5px}}
+@media(prefers-reduced-motion:reduce){#modal:has(.ra-team-month){animation:none}}
+</style>
 </head>
 <body>
 <div id="korrestBoot" aria-label="Загрузка KORREST AI">
@@ -128,7 +172,7 @@ body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-
      Do not load the shared Firestore bridge: another visitor must not reset a live presentation. -->
 <script src="mobile-stable-20261124.js?v=1"></script>
 <script src="shift-checklists.js?v=1"></script>
-<script src="shift-operations.js?v=20261125-cycle-1"></script>
+<script src="shift-operations.js?v=20261204-team-month-9"></script>
 <script src="dish-training.js?v=20261125-cycle-1"></script>
 <script src="learning-workflow.js?v=3"></script><script src="role-scenarios.js?v=20261125-cycle-1"></script><script src="self-learning.js?v=20261125-cycle-1"></script><script src="pencil-guide.js?v=20261204-mobile-guide-3"></script><script src="native-guide.js?v=20261204-manager-nav-8"></script>
 </body>

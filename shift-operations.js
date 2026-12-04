@@ -56,7 +56,33 @@ function scheduleMonth(offset=0){
  }).join('');
  modal('Мой график','<section class="ra-month-schedule"><p>Демонстрационный график · данные не подключены к учётной системе.</p><div class="ra-month-head"><button class="ghost" aria-label="Предыдущий месяц" onclick="raOpsSchedule('+ (offset-1) +')">‹</button><h3>'+esc(title)+'</h3><button class="ghost" aria-label="Следующий месяц" onclick="raOpsSchedule('+ (offset+1) +')">›</button></div><div class="ra-month-summary"><div><span>Рабочие смены</span><strong>'+shifts+'</strong></div><div><span>Часов за месяц</span><strong>'+hours+'</strong></div></div><div class="ra-month-grid">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>'<div class="ra-month-week">'+d+'</div>').join('')+'<div class="ra-month-empty"></div>'.repeat(pad)+days+'</div><p class="ra-month-legend"><span>●</span> Рабочая смена · часы &nbsp; — Выходной</p></section>');
 }
-window.raOpsSchedule=(offset=0)=>state.auth==='manager'?modal('График команды','<p>Демо-данные · iiko не подключена.</p>'+rows(activeEmployees().map((e,i)=>[e.name,i===1?'Выходной':'12:00–23:00']))):scheduleMonth(Number(offset)||0);
+// Manager-only monthly roster. The staff calendar and the guided presentation remain unchanged.
+function teamMonth(offset=0,filter='all'){
+ if(state.auth!=='manager')return;
+ offset=Math.max(-120,Math.min(120,Math.trunc(Number(offset)||0)));
+ if(!['all','hall','bar'].includes(filter))filter='all';
+ const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
+ const [year,month]=now.split('-').map(Number),first=new Date(Date.UTC(year,month-1+offset,1)),y=first.getUTCFullYear(),m=first.getUTCMonth();
+ const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ const title=new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
+ const employees=activeEmployees();
+ const visible=employees.filter(e=>filter==='all'||e.role===(filter==='hall'?'Официант':'Бармен'));
+ const shift=(e,d)=>{const cycle=(d-1+Math.max(0,employees.findIndex(x=>x.id===e.id)))%4;return cycle===0?12:cycle===1?14:0};
+ const dateKey=d=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ const dateCells=Array.from({length:days},(_,i)=>{const d=i+1,w=new Date(Date.UTC(y,m,d)).getUTCDay();return '<th scope="col" class="'+(dateKey(d)===now?'ra-tm-today ':'')+([0,6].includes(w)?'ra-tm-weekend':'')+'"><small>'+['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][w]+'</small><b>'+d+'</b></th>'}).join('');
+ let shifts=0,hours=0;
+ const body=visible.map(e=>{
+  let ownHours=0,ownShifts=0;
+  const cells=Array.from({length:days},(_,i)=>{const d=i+1,h=shift(e,d);if(h){ownHours+=h;ownShifts++}return '<td class="'+(dateKey(d)===now?'ra-tm-today':'')+'"><span class="ra-tm-cell '+(h?'working':'rest')+'" title="'+esc(e.name)+' · '+d+'.'+String(m+1).padStart(2,'0')+' · '+(h?h+' ч':'Выходной')+'">'+(h?h+' ч':'—')+'</span></td>'}).join('');
+  shifts+=ownShifts;hours+=ownHours;
+  return '<tr><th scope="row"><b>'+esc(e.name)+'</b><small>'+esc(e.role)+'</small><small>'+ownShifts+' смен · '+ownHours+' ч</small></th>'+cells+'</tr>';
+ }).join('');
+ const filters=[['all','Все'],['hall','Официанты'],['bar','Бармены']].map(([key,label])=>'<button type="button" class="ra-tm-filter '+(key===filter?'on':'')+'" aria-pressed="'+(key===filter)+'" onclick="raOpsSchedule('+offset+',\''+key+'\')">'+label+'</button>').join('');
+ const prev=offset<=-120?' disabled':'',next=offset>=120?' disabled':'';
+ const content='<section class="ra-team-month"><div class="ra-tm-grip" aria-hidden="true"></div><div class="ra-tm-head"><div class="ra-tm-month"><button class="ghost" type="button" aria-label="Предыдущий месяц" onclick="raOpsSchedule('+(offset-1)+',\''+filter+'\')"'+prev+'>‹</button><h3>'+esc(title)+'</h3><button class="ghost" type="button" aria-label="Следующий месяц" onclick="raOpsSchedule('+(offset+1)+',\''+filter+'\')"'+next+'>›</button></div><div class="ra-tm-filters" aria-label="Должность">'+filters+'</div><div class="ra-tm-summary"><div><span>Сотрудники</span><strong>'+visible.length+'</strong></div><div><span>Смены</span><strong>'+shifts+'</strong></div><div><span>Часы</span><strong>'+hours+'</strong></div></div><div class="ra-tm-legend"><span><i class="working"></i>Смена</span><span><i class="rest"></i>Выходной</span><span><i class="today"></i>Сегодня</span></div></div>'+(visible.length?'<p class="ra-tm-hint">Листайте дни вправо и влево</p><div class="ra-tm-scroll" tabindex="0" aria-label="Месячный график команды"><table class="ra-tm-table"><thead><tr><th scope="col">Сотрудник</th>'+dateCells+'</tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="empty">Нет сотрудников выбранной должности</div>')+'<p class="ra-tm-demo">Демонстрационные данные · iiko не подключена.</p></section>';
+ modal('График команды',content);
+}
+window.raOpsSchedule=(offset=0,filter='all')=>state.auth==='manager'?(state.compactDemo?modal('График команды','<p>Демо-данные · iiko не подключена.</p>'+rows(activeEmployees().map((e,i)=>[e.name,i===1?'Выходной':'12:00–23:00']))):teamMonth(offset,filter)):scheduleMonth(Number(offset)||0);
 const base=render;render=function(){base();if(state.auth&&state.route==='home')document.getElementById('root').insertAdjacentHTML('beforeend',panel())};
 const restart=window.restartAcademyTour;window.restartAcademyTour=function(){state.shiftChecks={};return restart.apply(this,arguments)};
 render();
