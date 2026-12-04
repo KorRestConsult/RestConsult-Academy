@@ -4,6 +4,7 @@ const handoffKey='ra-guide-waiter-active';
 function rememberHandoff(){try{sessionStorage.setItem(handoffKey,'1')}catch(e){}}
 function clearHandoff(){try{sessionStorage.removeItem(handoffKey)}catch(e){}}
 function recoverHandoff(){
+ if(localStorage.getItem('ra-tour:optout')==='1'&&!state.compactDemo){clearHandoff();return}
  if(!['staff-pin','home','learn','assigned-test','assigned-test-result','assigned-attestation','assigned-attestation-result','slow-self-quiz'].includes(state.route)||!(state.auth==='staff'||state.route==='staff-pin'))return;
  try{if(sessionStorage.getItem(handoffKey)==='1'&&!state.guideStaffDone&&!state.compactDemo){state.compactDemo=true;state.compactVersion=9;state.guideManagerDone=true;save()}}catch(e){}
 }
@@ -78,8 +79,8 @@ function currentStep(){
 let target=null,card=null,spot=null,frame=0,lastKey='',reveal=false;
 // History records actual presentation checkpoints, including steps on the same screen.
 // Only guide flags and navigation are restored; employee records, scores and checklists remain intact.
-const guideHistoryKey='ra-guide-checkpoints-v1';
-const guideFlags=['guideSales','guideManagerCheck','guideCheckedBar','guideRatingSeen','guideTrainingAttempt','guideAssignmentPreview','guideSelfSeen','guideBarSeen','guideHall','guideHallClosed','guideSchedule'];
+const guideHistoryKey='ra-guide-checkpoints-v2';
+const guideFlags=['guideSales','guideManagerCheck','guideCheckedBar','guideRatingSeen','guideTrainingAttempt','guideAssignmentPreview','guideSelfSeen','guideBarSeen','guideHall','guideHallClosed','guideSchedule','guideManagerDone'];
 let views=[],restoring=false;
 try{const saved=JSON.parse(sessionStorage.getItem(guideHistoryKey)||'[]');if(Array.isArray(saved))views=saved.slice(-40)}catch(e){}
 function saveViews(){try{sessionStorage.setItem(guideHistoryKey,JSON.stringify(views.slice(-40)))}catch(e){}}
@@ -110,12 +111,29 @@ function backDashboard(){
   else if(state.auth==='staff'&&s.n===5){flags.guideSelfSeen=false;flags.guideBarSeen=false;prev={...now,flags}}
   else if(state.auth==='staff'&&s.n===4){flags.guideRatingSeen=false;prev={...now,flags}}
  }
+ if(!prev){
+  // First screen after PIN: return to the real PIN screen, not an inert Back button.
+  let p=views.length-1;
+  while(p>=0&&viewKey(views[p])===viewKey(now))p--;
+  if(p>=0&&views[p].route!=='roles'){index=p;prev=views[p]}
+  else if(state.route==='home'&&s.n===2)prev={...now,route:state.auth==='manager'?'manager-pin':'staff-pin',auth:null};
+  else if(state.route==='employee-detail')prev={...now,route:'home'};
+ }
  if(!prev)return false;
  if(index>=0)views=views.slice(0,index+1);else resetViews();
  restoring=true;
  restoreGuideFlags(prev);
- state.route=prev.route;state.learnArea=prev.learnArea;state.expandedKnowledgeKey=prev.expandedKnowledgeKey;
+ for(const k of ['route','auth','role','currentEmployee','learnArea','expandedKnowledgeKey'])state[k]=prev[k];
  lastKey='';reveal=true;save();render();restoring=false;saveViews();schedule();return true
+}
+// Rewind only the unfinished attempt, so repeat answers cannot inflate a score.
+function rewindSelfQuestion(q){
+ if(!q||!Array.isArray(q.questions)||!Array.isArray(q.answers))return false;
+ if(q.index<=0&&!q.answered)return false;
+ const index=q.answered&&q.index<q.questions.length?q.index:Math.max(0,Math.min(q.index-1,q.questions.length-1));
+ q.index=index;q.answers=q.answers.slice(0,index);q.answered=false;
+ q.score=q.answers.reduce((n,v,i)=>n+(v===q.questions[i]?.correctIndex?1:0),0);
+ return true
 }
 function goBack(){
  if(modal()&&state.studyAssignmentId&&document.querySelector('#modal .ra-study-facts')){closeModal();schedule();return}
@@ -125,22 +143,50 @@ function goBack(){
   closeModal();save();lastKey='';reveal=true;schedule();return
  }
  if(modal()){const t=state.assignedTests.find(x=>x.id===state.studyAssignmentId);if(t){const img=document.querySelector('#modal .ra-study-actions button');const match=img?.getAttribute('onclick')?.match(/markStudyItemAndNext\('([^']+)'\)/);const items=STOCK[t.area].filter(x=>x.block===t.block&&(!t.itemId||x.id===t.itemId));const i=items.findIndex(x=>x.id===match?.[1]);if(i>0){openMenu(items[i-1].id);return}state.studyAssignmentId=null;closeModal();state.route='home';save();render();return}closeModal();return}
- if(state.route==='slow-self-quiz'){raSelfReturn();return}
+ if(state.route==='slow-self-quiz'){
+  const q=state.slowSelfQuiz;
+  if(rewindSelfQuestion(q)){lastKey='';reveal=true;save();render();(window.raScrollPage||window.scrollTo.bind(window))({top:0,behavior:'auto'});return}
+  const item=q?.itemId;raSelfReturn();if(item&&state.route==='learn')openMenu(item);return
+ }
  if(state.route==='learn'&&state.studyAssignmentId){raStudyListBack();return}
  if(state.route==='assigned-test'&&state.activeQuiz?.index>0){state.activeQuiz.index--;state.activeQuiz.feedbackShown=state.activeQuiz.answers[state.activeQuiz.index]!==undefined;save();render();return}
  if(state.route==='assigned-attestation'&&state.activeAttestation?.index>0){state.activeAttestation.index--;save();render();return}
  if(state.route==='roles'){window.RASalesIntro?.show();return}
  if(['assigned-test','assigned-test-result','assigned-attestation','assigned-attestation-result','learn'].includes(state.route)){state.route='home';state.studyAssignmentId=null;save();render();return}
- if(['home','employee-detail'].includes(state.route)){backDashboard();return}
+ if(['home','employee-detail'].includes(state.route)){if(backDashboard())return;if(state.auth==='manager'||state.auth==='staff'){state.route=state.auth==='manager'?'manager-pin':'staff-pin';state.auth=null;lastKey='';reveal=true;save();render()}return}
  // Login screens can go back to an actually visited screen, never a fabricated start.
  let i=views.length-1;while(i>=0&&views[i].route===state.route)i--;
- const prev=views[i];if(!prev)return;
+ const prev=views[i];if(!prev){if(pinModeRoute()||state.route==='staff-select'){state.auth=null;state.route='roles';save();render()}return}
  views=views.slice(0,i+1);restoring=true;
  for(const k of ['route','auth','role','currentEmployee','learnArea','expandedKnowledgeKey'])state[k]=prev[k];
  restoreGuideFlags(prev);state.studyAssignmentId=null;lastKey='';reveal=true;save();render();restoring=false;saveViews();schedule()
 }
 function clear(keepArrow=false){if(!keepArrow)window.RAPencil?.hide();target?.classList.remove('ra-native-target','ra-mobile-check-focus');target?.style.removeProperty('--ra-guide-radius');document.getElementById('root')?.classList.remove('ra-mobile-guide-space');target=null;card?.remove();card=null;spot?.remove();spot=null}
-function finish(){resetViews();clearReadingRail();clearHandoff();if(state.slowSelfQuiz?.guidedDishPreview){state.slowSelfQuiz=null;state.studyAssignmentId=state.resumeStudyAssignmentId||null;state.resumeStudyAssignmentId=null;state.route=state.studyAssignmentId?'learn':'home'}document.querySelectorAll('.ra-learning-note,.ra-reading-footer').forEach(n=>n.remove());document.body.classList.remove('ra-guide-reading');state.compactDemo=false;state.demoHandoff=null;localStorage.setItem('ra-tour:optout','1');save();clear();render()}
+function unlockFreeMode(){
+ document.documentElement.classList.remove('ra-tour-lock','ra-intro-lock','ra-guided','ra-native-guided','ra-guide-reading','ra-staff-reading','ra-guide-pin');
+ document.body.classList.remove('ra-tour-lock','ra-intro-lock','ra-guided','ra-native-guided','ra-guide-reading','ra-staff-reading','ra-guide-pin');
+ document.getElementById('root')?.classList.remove('ra-mobile-guide-space');
+ document.querySelectorAll('.ra-native-target,.ra-mobile-check-focus,.ra-staff-focus,.ra-long-arrow-target,.ra-next-action').forEach(e=>{
+  e.classList.remove('ra-native-target','ra-mobile-check-focus','ra-staff-focus','ra-long-arrow-target','ra-next-action');e.style.removeProperty('--ra-guide-radius')
+ });
+ document.querySelectorAll('.ra-learning-note,.ra-reading-footer,.ra-local-cue,.ra-staff-pointer,.ra-reading-arrow').forEach(n=>n.remove());
+ document.getElementById('raTour')?.classList.remove('show');
+ document.getElementById('raProductIntro')?.classList.remove('show');
+ const nav=document.getElementById('nav');if(nav){nav.removeAttribute('inert');nav.removeAttribute('aria-hidden');nav.style.removeProperty('pointer-events');nav.style.removeProperty('visibility')}
+}
+function finish(){
+ resetViews();clearHandoff();
+ state.compactDemo=false;state.guideStaffDone=true;state.demoHandoff=null;
+ localStorage.setItem('ra-tour:optout','1');
+ // Only transient navigation is cleared. Completed tests, assignments and shift records are retained.
+ state.studyAssignmentId=null;state.resumeStudyAssignmentId=null;
+ if(state.slowSelfQuiz?.guidedDishPreview)state.slowSelfQuiz=null;
+ if(state.auth==='staff'||state.auth==='manager')state.route='home';
+ window.RAOnboarding?.skip();window.RASalesIntro?.hide();
+ if(modal())closeModal();
+ clearReadingRail();clear();unlockFreeMode();save();render();unlockFreeMode();
+ (window.raScrollPage||window.scrollTo.bind(window))({top:0,behavior:'auto'});
+}
 function launch(){window.RASalesIntro?.show();schedule()}
 // Scroll the actual scrolling container and cancel competing smooth navigation.
 const priorScroll=window.raScrollPage;
@@ -302,7 +348,7 @@ const readingSurface=guided()?learningSurface():null;document.body.classList.tog
 if(!readingSurface){clearReadingRail();document.querySelectorAll('.ra-learning-note,.ra-reading-footer,.ra-local-cue,.ra-staff-pointer').forEach(n=>n.remove());document.querySelectorAll('.ra-staff-focus,.ra-long-arrow-target').forEach(n=>n.classList.remove('ra-staff-focus','ra-long-arrow-target'))}
 const pinMode=['manager-pin','staff-pin'].includes(state.route);document.body.classList.toggle('ra-guide-pin',guided()&&pinMode);document.documentElement.style.setProperty('--ra-visible-height',(window.visualViewport?.height||innerHeight)+'px');
 if(document.getElementById('raProductIntro')?.classList.contains('show')){clear(true);const intro=document.getElementById('raProductIntro');window.RAPencil?.point(intro.querySelector('.ra-intro-categories'),intro.querySelector('[data-start]'),'intro');return}
-if(!guided()){clear();document.querySelectorAll('.role-card').forEach(b=>{b.disabled=false;b.removeAttribute('aria-disabled')});const root=document.getElementById('root');if(root&&!document.getElementById('raDemoLaunch')){const b=document.createElement('button');b.id='raDemoLaunch';b.className='primary';b.textContent='Начать демонстрацию';b.onclick=launch;root.prepend(b)}return}
+if(!guided()){clear();unlockFreeMode();document.querySelectorAll('.role-card').forEach(b=>{b.disabled=false;b.removeAttribute('aria-disabled')});const root=document.getElementById('root');if(root&&!document.getElementById('raDemoLaunch')){const b=document.createElement('button');b.id='raDemoLaunch';b.className='primary';b.textContent='Начать демонстрацию';b.onclick=launch;root.prepend(b)}return}
 document.getElementById('raDemoLaunch')?.remove();
 let s=currentStep();if(!s){clear();return}
 remember(s);
@@ -396,14 +442,18 @@ if(mobileViewport){
  let svg=spot.firstElementChild;
  if(!svg){svg=document.createElementNS(ns,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','none');const path=document.createElementNS(ns,'path');path.setAttribute('fill','#151e18');path.setAttribute('fill-opacity','.44');path.setAttribute('fill-rule','evenodd');svg.append(path);spot.append(svg)}
  const sr=svg.getBoundingClientRect(),W=sr.width,H=sr.height,X=sr.left,Y=sr.top;
- let L=Math.max(X,bounds.left),T=Math.max(Y,bounds.top),R=Math.min(X+W,bounds.right),B=Math.min(Y+H,bounds.bottom);
+ let L=Math.max(X+2,bounds.left-2),T=Math.max(Y+2,bounds.top-2),R=Math.min(X+W-2,bounds.right+2),B=Math.min(Y+H-2,bounds.bottom+2);
  if(rootRect){L=Math.max(L,rootRect.left);R=Math.min(R,rootRect.right);T=Math.max(T,rootRect.top);B=Math.min(B,rootRect.bottom)}
  if(W>0&&H>0){
   svg.setAttribute('viewBox',[X,Y,W,H].join(' '));
-  const radius=Math.max(0,Math.min(parseFloat(getComputedStyle(focusEl).borderTopLeftRadius)||0,(R-L)/2,(B-T)/2));
+  const radius=Math.max(0,Math.min((parseFloat(getComputedStyle(focusEl).borderTopLeftRadius)||0)+2,(R-L)/2,(B-T)/2));
   const outer='M'+X+' '+Y+' H'+(X+W)+' V'+(Y+H)+' H'+X+' Z';
   const hole=R>L&&B>T?` M${L+radius} ${T} H${R-radius} Q${R} ${T} ${R} ${T+radius} V${B-radius} Q${R} ${B} ${R-radius} ${B} H${L+radius} Q${L} ${B} ${L} ${B-radius} V${T+radius} Q${L} ${T} ${L+radius} ${T} Z`:'';
   svg.querySelector('path').setAttribute('d',outer+hole);
+  let frame=svg.querySelector('[data-gold-frame]');
+  if(!frame){frame=document.createElementNS(ns,'path');frame.setAttribute('data-gold-frame','');frame.setAttribute('fill','none');frame.setAttribute('stroke','#bc9a57');frame.setAttribute('stroke-width','3');frame.setAttribute('stroke-linejoin','round');svg.append(frame)}
+  frame.setAttribute('d',hole);
+  el.classList.add('ra-mobile-check-focus');
  }
 }else{
  if(spot.parentElement!==document.body)document.body.append(spot);
@@ -446,6 +496,10 @@ function schedule(){if(!frame)frame=requestAnimationFrame(place)}
 document.addEventListener('click',e=>{
 if(e.target.closest('.tour-launch')){e.preventDefault();e.stopImmediatePropagation();launch();return}
 if(!guided()||document.getElementById('raProductIntro')?.classList.contains('show'))return;
+const guideBack=e.target.closest('#raNativeGuide [data-back],.ra-learning-note [data-learning-back]');
+if(guideBack){e.preventDefault();e.stopImmediatePropagation();goBack();return}
+const guideQuit=e.target.closest('#raNativeGuide [data-quit],.ra-learning-note [data-learning-quit]');
+if(guideQuit){e.preventDefault();e.stopImmediatePropagation();finish();return}
 if(e.target.closest('#raNativeGuide,.ra-learning-note'))return;
 const surface=learningSurface();
 const allowed=(target?.isConnected&&(target.contains(e.target)||(target.matches('.area-top,.area-top h3')&&target.closest('.area-card')?.contains(e.target))))||(surface&&surface.contains(e.target));
@@ -475,6 +529,12 @@ save();setTimeout(schedule,30)
 window.addEventListener('pageshow',()=>{schedule();setTimeout(schedule,180)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){schedule();setTimeout(schedule,180)}});
 window.addEventListener('ra-intro-change',schedule);window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,true);window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);
+// In free mode nav is normal navigation, not a continuation of an assignment screen.
+const freeGo=go;
+go=function(route){
+ if(!guided()&&(route==='home'||route==='learn')){state.studyAssignmentId=null;state.resumeStudyAssignmentId=null;clearHandoff();unlockFreeMode()}
+ return freeGo.apply(this,arguments)
+};
 const ae=activeEmployees;activeEmployees=function(){return ae().filter(e=>!guided()||e.role!=='Бармен')};
 const base=render;render=function(){recoverHandoff();base();schedule()};
 const om=openModal,cm=closeModal;openModal=function(){clearReadingRail();om.apply(this,arguments);schedule()};closeModal=function(){clearReadingRail();cm.apply(this,arguments);schedule()};
