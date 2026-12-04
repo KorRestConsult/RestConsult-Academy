@@ -157,6 +157,11 @@ body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-
 .ra-tm-static .ra-tm-demo{margin-top:8px!important}
 @media(max-width:767px){#modal:has(.ra-tm-static){max-height:92dvh!important;height:auto!important;padding:14px 12px max(16px,env(safe-area-inset-bottom))!important}.ra-tm-calendar-grid{gap:3px}.ra-tm-calendar-grid .ra-month-day{min-height:48px}.ra-tm-calendar-grid .ra-month-day span,.ra-tm-calendar-grid .ra-month-day small{font-size:9px}.ra-tm-static .ra-tm-summary strong{font-size:23px}}
 </style>
+<style>
+/* Calendar workload accents: only the manager's static month. */
+.ra-tm-calendar-grid .ra-month-day.working.ra-tm-light-shift{background:#e8e4d4;border:1px solid #aeb8a1;color:#284c39}
+.ra-tm-static .ra-tm-legend i.light-shift{background:#e8e4d4;border:1px solid #aeb8a1}
+</style>
 </head>
 <body>
 <div id="korrestBoot" aria-label="Загрузка KORREST AI">
@@ -200,7 +205,7 @@ body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-
      Do not load the shared Firestore bridge: another visitor must not reset a live presentation. -->
 <script src="mobile-stable-20261124.js?v=1"></script>
 <script src="shift-checklists.js?v=1"></script>
-<script src="shift-operations.js?v=20261204-static-team-10"></script>
+<script src="shift-operations.js?v=20261204-team-colors-11"></script>
 <script src="dish-training.js?v=20261125-cycle-1"></script>
 <script src="learning-workflow.js?v=3"></script><script src="role-scenarios.js?v=20261125-cycle-1"></script><script src="self-learning.js?v=20261125-cycle-1"></script><script src="pencil-guide.js?v=20261204-mobile-guide-3"></script><script src="native-guide.js?v=20261204-manager-nav-8"></script>
 </body>
