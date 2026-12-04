@@ -129,6 +129,34 @@ body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-
 @media(max-height:580px){#modal:has(.ra-team-month){height:94dvh!important;max-height:94dvh!important}.ra-tm-summary>div{padding:5px 8px}.ra-tm-summary strong{font-size:21px}.ra-tm-legend{margin-top:5px}.ra-tm-filters{margin-bottom:5px}.ra-tm-month{margin-bottom:5px}}
 @media(prefers-reduced-motion:reduce){#modal:has(.ra-team-month){animation:none}}
 </style>
+<style>
+/* Static manager month: the same Monday–Sunday grid as the employee calendar. */
+#modal:has(.ra-tm-static){width:min(620px,100%)!important;max-width:620px!important;height:auto!important;max-height:90dvh!important;overflow-y:auto!important;overflow-x:hidden!important;display:block!important}
+.ra-tm-static{display:block;min-width:0}
+.ra-tm-static .ra-tm-head{margin-bottom:10px}
+.ra-tm-static .ra-tm-month{margin-bottom:8px}
+.ra-tm-static .ra-tm-filters{margin-bottom:8px}
+.ra-tm-person{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+.ra-tm-person label{font-size:11px;color:#59665b;flex:0 0 74px;line-height:1.25}
+.ra-tm-person select{flex:1;min-width:0;max-width:100%;height:40px;padding:5px 8px;border:1px solid #d8ddcf;border-radius:10px;background:#fffdf8;color:#284c39;font-size:16px}
+.ra-tm-static .ra-tm-summary>div{padding:7px 8px}
+.ra-tm-static .ra-tm-summary strong{font-size:24px}
+.ra-tm-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;margin:0 0 10px}
+.ra-tm-calendar-grid .ra-month-day{width:100%;min-width:0;min-height:54px;padding:5px 1px;cursor:pointer;gap:2px;box-shadow:none}
+.ra-tm-calendar-grid .ra-month-day b{font-size:13px;font-weight:600;line-height:1.2}
+.ra-tm-calendar-grid .ra-month-day span,.ra-tm-calendar-grid .ra-month-day small{font-size:10px;line-height:1.2;white-space:nowrap;color:inherit}
+.ra-tm-calendar-grid .ra-month-day small{opacity:.86}
+.ra-tm-calendar-grid .ra-month-day[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #bc9a57}
+.ra-tm-calendar-grid .ra-month-day.today{outline:none;box-shadow:inset 0 0 0 2px #bc9a57}
+.ra-tm-static .ra-tm-hint{margin:8px 0!important;line-height:1.4}
+.ra-tm-day-detail{border:1px solid #dedfd3;border-radius:12px;padding:10px;background:#f3f1e8;margin:8px 0}
+.ra-tm-day-detail[hidden]{display:none}
+.ra-tm-day-detail h4{margin:0 0 6px;font-size:14px}
+.ra-tm-day-detail>div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #dedfd3;font-size:12px}
+.ra-tm-day-detail>div:last-child{border-bottom:0}
+.ra-tm-static .ra-tm-demo{margin-top:8px!important}
+@media(max-width:767px){#modal:has(.ra-tm-static){max-height:92dvh!important;height:auto!important;padding:14px 12px max(16px,env(safe-area-inset-bottom))!important}.ra-tm-calendar-grid{gap:3px}.ra-tm-calendar-grid .ra-month-day{min-height:48px}.ra-tm-calendar-grid .ra-month-day span,.ra-tm-calendar-grid .ra-month-day small{font-size:9px}.ra-tm-static .ra-tm-summary strong{font-size:23px}}
+</style>
 </head>
 <body>
 <div id="korrestBoot" aria-label="Загрузка KORREST AI">
@@ -172,7 +200,7 @@ body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-
      Do not load the shared Firestore bridge: another visitor must not reset a live presentation. -->
 <script src="mobile-stable-20261124.js?v=1"></script>
 <script src="shift-checklists.js?v=1"></script>
-<script src="shift-operations.js?v=20261204-team-month-9"></script>
+<script src="shift-operations.js?v=20261204-static-team-10"></script>
 <script src="dish-training.js?v=20261125-cycle-1"></script>
 <script src="learning-workflow.js?v=3"></script><script src="role-scenarios.js?v=20261125-cycle-1"></script><script src="self-learning.js?v=20261125-cycle-1"></script><script src="pencil-guide.js?v=20261204-mobile-guide-3"></script><script src="native-guide.js?v=20261204-manager-nav-8"></script>
 </body>
