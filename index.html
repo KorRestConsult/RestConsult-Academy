@@ -67,6 +67,16 @@ body.ra-free-navigation:not(.ra-native-guided):not(.ra-guided) #nav button{point
 body.ra-free-navigation:not(.ra-native-guided) .modal-wrap:not(.open){display:none!important;pointer-events:none!important}
 body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-navigation:not(.ra-native-guided) .ra-product-intro:not(.show),body.ra-free-navigation:not(.ra-native-guided) .ra-sales-finale:not(.show){pointer-events:none!important;visibility:hidden!important}
 </style>
+<style>
+/* Six staff navigation items; do not alter manager or guided presentation layouts. */
+@media(max-width:767px){
+#nav:has([data-staff-shift-nav]){grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;padding:5px!important;width:calc(100% - 14px)!important;max-width:560px!important}
+#nav:has([data-staff-shift-nav]) button{min-width:0!important;min-height:48px!important;padding:5px 0!important;font-size:10px!important;white-space:nowrap;line-height:1.15!important}
+#nav:has([data-staff-shift-nav]) button b{font-size:18px!important}
+#nav:has([data-staff-shift-nav]) button svg{width:20px;height:20px}
+}
+@media(max-width:360px){#nav:has([data-staff-shift-nav]) button{font-size:9px!important}}
+</style>
 </head>
 <body>
 <div id="korrestBoot" aria-label="Загрузка KORREST AI">
@@ -105,13 +115,13 @@ body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-
 </div>
 <div class="modal-wrap" id="modalWrap" onclick="backdropClose(event)"><div class="modal" id="modal"></div></div>
 <script src="slow-academy-data.js?v=20261124-menu-2"></script>
-<script src="app1.js?v=20261124-role-2"></script><script src="app2.js?v=20261124-ux-1"></script><script src="app3.js?v=20260909-1210"></script><script src="app4.js?v=20261125-exit"></script><script src="app5.js?v=20260909-1210"></script><script src="app6.js?v=20261124-native-2"></script><script src="app7.js?v=20260909-1210"></script><script src="app8.js?v=20261124-direct"></script><script src="app9.js?v=20261124-stable-1"></script><script src="app10.js?v=20261124-stable-1"></script><script src="app11.js?v=20260909-1210"></script><script src="app12.js?v=20260909-1210"></script><script src="app13.js?v=20261125-cycle-1"></script><script src="app14.js?v=20261125-cycle-1"></script><script src="app15.js?v=20261124-workflow-2"></script><script src="app17.js?v=20261125-cycle-1"></script><script src="app16.js?v=20261124-v5"></script><script src="app18.js?v=20261125-cycle-1"></script><script src="employee-tap-fix.js?v=20261124-stable-1"></script><script src="tour-fix.js?v=20261117-ipad-bounds-1"></script><script src="sales-finale.js?v=20261124-v2"></script><script src="compact-intro.js?v=7"></script><script src="brand.js?v=20260909-1332"></script><script src="about-contact.js?v=20261125-telegram"></script>
+<script src="app1.js?v=20261124-role-2"></script><script src="app2.js?v=20261124-ux-1"></script><script src="app3.js?v=20260909-1210"></script><script src="app4.js?v=20261204-staff-nav-7"></script><script src="app5.js?v=20260909-1210"></script><script src="app6.js?v=20261124-native-2"></script><script src="app7.js?v=20260909-1210"></script><script src="app8.js?v=20261124-direct"></script><script src="app9.js?v=20261124-stable-1"></script><script src="app10.js?v=20261124-stable-1"></script><script src="app11.js?v=20260909-1210"></script><script src="app12.js?v=20260909-1210"></script><script src="app13.js?v=20261125-cycle-1"></script><script src="app14.js?v=20261125-cycle-1"></script><script src="app15.js?v=20261124-workflow-2"></script><script src="app17.js?v=20261125-cycle-1"></script><script src="app16.js?v=20261124-v5"></script><script src="app18.js?v=20261125-cycle-1"></script><script src="employee-tap-fix.js?v=20261124-stable-1"></script><script src="tour-fix.js?v=20261117-ipad-bounds-1"></script><script src="sales-finale.js?v=20261124-v2"></script><script src="compact-intro.js?v=7"></script><script src="brand.js?v=20260909-1332"></script><script src="about-contact.js?v=20261125-telegram"></script>
 <!-- PUBLIC PRESENTATION MODE: each visitor's demo tasks and test results stay in their own browser.
      Do not load the shared Firestore bridge: another visitor must not reset a live presentation. -->
 <script src="mobile-stable-20261124.js?v=1"></script>
 <script src="shift-checklists.js?v=1"></script>
 <script src="shift-operations.js?v=20261125-cycle-1"></script>
 <script src="dish-training.js?v=20261125-cycle-1"></script>
-<script src="learning-workflow.js?v=3"></script><script src="role-scenarios.js?v=20261125-cycle-1"></script><script src="self-learning.js?v=20261125-cycle-1"></script><script src="pencil-guide.js?v=20261204-mobile-guide-3"></script><script src="native-guide.js?v=20261204-free-nav-6"></script>
+<script src="learning-workflow.js?v=3"></script><script src="role-scenarios.js?v=20261125-cycle-1"></script><script src="self-learning.js?v=20261125-cycle-1"></script><script src="pencil-guide.js?v=20261204-mobile-guide-3"></script><script src="native-guide.js?v=20261204-staff-nav-7"></script>
 </body>
 </html>

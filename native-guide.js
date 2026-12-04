@@ -500,6 +500,8 @@ function freeNavAction(action,button,event){
   if(action==="go('home')"){go('home');return true}
   if(action==="state.learnArea='kitchen';go('learn')"){state.learnArea='kitchen';go('learn');return true}
   if(action==="state.learnArea='bar';go('learn')"){state.learnArea='bar';go('learn');return true}
+  if(action==="raOpsChecks()"){window.raOpsChecks();return true}
+  if(action==="raOpsSchedule()"){window.raOpsSchedule();return true}
  }
  if(action==='goRoles()'){goRoles();return true}
  if(typeof button.onclick==='function'){button.onclick.call(button,event);return true}
