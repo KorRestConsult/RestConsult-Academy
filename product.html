@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script>
+(function(){
+ function cleanAddress(){
+  try {
+   const u=new URL(location.href),before=u.search;
+   for(const k of Array.from(u.searchParams.keys())){
+    if(/^utm_/i.test(k)||k==='fbclid'||k==='gclid'||k==='msclkid')u.searchParams.delete(k);
+   }
+   if(u.search!==before)history.replaceState(history.state,'',u.pathname+u.search+u.hash);
+  }catch(e){}
+ }
+ cleanAddress();
+ window.addEventListener('pageshow',cleanAddress);
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ed">
+<title>ЛИПА — учебный ресторан | KORREST AI</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="product-storage.js?v=1"></script>
+<link rel="stylesheet" href="product.css?v=1">
+<style>
+  #korrestBoot{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;background:#141414;color:#f7f3eb;opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
+  #korrestBoot.kb-hide{opacity:0;visibility:hidden;pointer-events:none}
+  .kb-wrap{width:min(420px,calc(100vw - 52px));text-align:center;transform:translateY(-2vh)}
+  .kb-mark{width:76px;height:76px;margin:0 auto 24px;display:grid;place-items:center;border:1px solid rgba(247,243,235,.22);border-radius:23px;font-size:31px;font-weight:900;letter-spacing:-.06em;animation:kbIn .65s cubic-bezier(.2,.8,.2,1) both}
+  .kb-brand{font-size:clamp(28px,7vw,42px);line-height:1;font-weight:950;letter-spacing:-.055em;animation:kbIn .65s .06s cubic-bezier(.2,.8,.2,1) both}
+  .kb-product{margin-top:9px;font-size:10px;font-weight:800;letter-spacing:.22em;color:#b9ae9b;text-transform:uppercase;animation:kbIn .65s .12s cubic-bezier(.2,.8,.2,1) both}
+  .kb-rule{position:relative;height:1px;margin:32px auto 0;background:rgba(247,243,235,.14);overflow:hidden;width:min(260px,72vw)}
+  .kb-rule:after{content:"";position:absolute;inset:0 auto 0 0;width:42%;background:#f7f3eb;animation:kbLoad 1.15s ease-in-out infinite}
+  .kb-status{margin-top:13px;font-size:9px;font-weight:700;letter-spacing:.13em;color:#746d63;text-transform:uppercase}
+  @keyframes kbIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes kbLoad{0%{transform:translateX(-110%)}60%{transform:translateX(155%)}100%{transform:translateX(260%)}}
+  @media(max-width:620px){.kb-wrap{width:calc(100vw - 36px)}.kb-mark{width:66px;height:66px;border-radius:20px;font-size:28px;margin-bottom:20px}.kb-product{font-size:9px;letter-spacing:.18em}}
+  @media(prefers-reduced-motion:reduce){.kb-mark,.kb-brand,.kb-product,.kb-rule:after{animation:none}}
+</style>
+<link rel="stylesheet" href="academy-bundle-f088922644.css">
+<style>@media(max-width:767px){body.ra-native-guided #root.ra-mobile-guide-space{padding-bottom:210px!important;scroll-padding-bottom:180px!important}body.ra-native-guided .ra-native-target{border-radius:var(--ra-guide-radius,10px)!important}body.ra-native-guided .ra-native-target.ra-mobile-check-focus{outline:none!important}body.ra-guide-reading .ra-staff-focus{outline-offset:2px!important}#raNativeGuide button,.ra-learning-note button{pointer-events:auto!important;touch-action:manipulation!important}#raNativeSpot.ra-mobile-check-spot{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;box-shadow:none!important;border:0!important;border-radius:0!important;pointer-events:none!important;overflow:visible!important}#raNativeSpot.ra-mobile-check-spot svg{display:block;width:100%;height:100%;pointer-events:none}}</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+body.ra-free-navigation:not(.ra-native-guided):not(.ra-guided) #nav:not(:empty){visibility:visible!important;pointer-events:auto!important}
+body.ra-free-navigation:not(.ra-native-guided):not(.ra-guided) #nav button{pointer-events:auto!important;touch-action:manipulation!important}
+body.ra-free-navigation:not(.ra-native-guided) .modal-wrap:not(.open){display:none!important;pointer-events:none!important}
+body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-navigation:not(.ra-native-guided) .ra-product-intro:not(.show),body.ra-free-navigation:not(.ra-native-guided) .ra-sales-finale:not(.show){pointer-events:none!important;visibility:hidden!important}
+</style>
+<style>
+/* Six staff navigation items; do not alter manager or guided presentation layouts. */
+@media(max-width:767px){
+#nav:has([data-staff-shift-nav]){grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;padding:5px!important;width:calc(100% - 14px)!important;max-width:560px!important}
+#nav:has([data-staff-shift-nav]) button{min-width:0!important;min-height:48px!important;padding:5px 0!important;font-size:10px!important;white-space:nowrap;line-height:1.15!important}
+#nav:has([data-staff-shift-nav]) button b{font-size:18px!important}
+#nav:has([data-staff-shift-nav]) button svg{width:20px;height:20px}
+}
+@media(max-width:360px){#nav:has([data-staff-shift-nav]) button{font-size:9px!important}}
+</style>
+<style>
+/* Manager only: keep eight shortcuts legible in the original mobile dock. */
+@media(max-width:767px){
+#nav:has([data-manager-nav]){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;padding:5px!important;width:calc(100% - 14px)!important;max-width:560px!important}
+#nav:has([data-manager-nav]) button{min-width:0!important;min-height:44px!important;padding:4px 1px!important;font-size:10px!important;white-space:nowrap;line-height:1.15!important}
+#nav:has([data-manager-nav]) button svg{width:20px;height:20px}
+}
+</style>
+<style>
+/* Manager roster only: the existing modal becomes a monthly drawer. */
+#modalWrap.open:has(.ra-team-month){align-items:flex-end!important;padding:0!important}
+#modal:has(.ra-team-month){width:min(980px,100%)!important;max-width:980px!important;height:min(86dvh,780px)!important;max-height:86dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:20px 16px max(16px,env(safe-area-inset-bottom))!important;border-radius:26px 26px 0 0!important;animation:raTeamDrawerIn .28s ease-out}
+#modal:has(.ra-team-month)>.modal-head{flex:0 0 auto;margin:0 0 10px!important;padding-top:8px!important;position:relative!important;top:auto!important}
+.ra-team-month{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;gap:8px;color:#25382d}
+.ra-tm-grip{position:absolute;top:-82px;left:50%;transform:translateX(-50%);width:32px;height:4px;border-radius:4px;background:#d3d5ca;pointer-events:none}
+.ra-tm-head{flex:0 0 auto}
+.ra-tm-month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.ra-tm-month h3{margin:0;text-transform:capitalize;font:500 25px/1.1 Baskerville,Georgia,serif;text-align:center}
+.ra-tm-month button{min-width:44px;min-height:44px;padding:4px 10px;font-size:26px}
+.ra-tm-filters{display:flex;gap:6px;margin-bottom:12px}
+.ra-tm-filter{flex:1;min-width:0;min-height:38px;border:1px solid #d8ddcf;border-radius:12px;background:#f5f4ed;color:#405343;font-size:12px;padding:6px 5px}
+.ra-tm-filter.on{background:#284c39;color:#fffdf8;border-color:#284c39}
+.ra-tm-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ra-tm-summary>div{background:#f3f1e8;border:1px solid #e0e0d3;border-radius:12px;padding:9px 10px;min-width:0}
+.ra-tm-summary span{font-size:11px;color:#59665b;display:block}
+.ra-tm-summary strong{font:500 27px/1.15 Baskerville,Georgia,serif;color:#284c39;display:block;margin-top:3px}
+.ra-tm-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:11px;color:#59665b}
+.ra-tm-legend span{display:inline-flex;align-items:center;gap:5px}
+.ra-tm-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.ra-tm-legend .working{background:#284c39}.ra-tm-legend .rest{background:#e8e8df}.ra-tm-legend .today{background:#fffdf8;border:2px solid #bc9a57}
+.ra-tm-hint,.ra-tm-demo{font-size:11px!important;color:#59665b!important;margin:0!important;flex:0 0 auto}
+.ra-tm-scroll{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;border:1px solid #dadfd3;border-radius:12px;background:#fffdf8}
+.ra-tm-table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%;margin:0;font-size:12px}
+.ra-tm-table th,.ra-tm-table td{box-sizing:border-box;padding:5px;border-right:1px solid #e5e6db;border-bottom:1px solid #e5e6db;text-align:center;width:51px;min-width:51px;max-width:51px;vertical-align:middle}
+.ra-tm-table thead th{position:sticky;top:0;z-index:3;background:#f3f1e8;font-weight:600;height:46px}
+.ra-tm-table thead th small{display:block;color:#697466;font-size:10px}
+.ra-tm-table thead th b{font-size:14px}
+.ra-tm-table th:first-child{position:sticky;left:0;z-index:2;background:#fffdf8;text-align:left;width:132px;min-width:132px;max-width:132px;padding:8px 9px;white-space:normal;overflow-wrap:anywhere;box-shadow:3px 0 5px #25382d0c}
+.ra-tm-table thead th:first-child{z-index:4;background:#f3f1e8}
+.ra-tm-table tbody th b{display:block;font-size:12px;line-height:1.2}
+.ra-tm-table tbody th small{display:block;font-size:10px;color:#697466;line-height:1.3;margin-top:3px;font-weight:400}
+.ra-tm-table td{height:56px}
+.ra-tm-table thead th.ra-tm-weekend{background:#e9ebdf}
+.ra-tm-table .ra-tm-today{background:#f6eed9!important}
+.ra-tm-table thead .ra-tm-today{box-shadow:inset 0 -3px #bc9a57}
+.ra-tm-cell{height:32px;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:11px;white-space:nowrap;font-weight:600}
+.ra-tm-cell.working{background:#284c39;color:#fffdf8}.ra-tm-cell.rest{background:#eeeee6;color:#788071;font-weight:400}
+@keyframes raTeamDrawerIn{from{transform:translateY(24px);opacity:.7}to{transform:translateY(0);opacity:1}}
+@media(max-width:767px){#modal:has(.ra-team-month){height:87dvh!important;max-height:87dvh!important;padding:16px 12px max(12px,env(safe-area-inset-bottom))!important}.ra-tm-grip{display:none}.ra-tm-month h3{font-size:22px}.ra-tm-table th:first-child{width:124px;min-width:124px;max-width:124px}}
+@media(max-height:580px){#modal:has(.ra-team-month){height:94dvh!important;max-height:94dvh!important}.ra-tm-summary>div{padding:5px 8px}.ra-tm-summary strong{font-size:21px}.ra-tm-legend{margin-top:5px}.ra-tm-filters{margin-bottom:5px}.ra-tm-month{margin-bottom:5px}}
+@media(prefers-reduced-motion:reduce){#modal:has(.ra-team-month){animation:none}}
+</style>
+<style>
+/* Static manager month: the same Monday–Sunday grid as the employee calendar. */
+#modal:has(.ra-tm-static){width:min(620px,100%)!important;max-width:620px!important;height:auto!important;max-height:90dvh!important;overflow-y:auto!important;overflow-x:hidden!important;display:block!important}
+.ra-tm-static{display:block;min-width:0}
+.ra-tm-static .ra-tm-head{margin-bottom:10px}
+.ra-tm-static .ra-tm-month{margin-bottom:8px}
+.ra-tm-static .ra-tm-filters{margin-bottom:8px}
+.ra-tm-person{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+.ra-tm-person label{font-size:11px;color:#59665b;flex:0 0 74px;line-height:1.25}
+.ra-tm-person select{flex:1;min-width:0;max-width:100%;height:40px;padding:5px 8px;border:1px solid #d8ddcf;border-radius:10px;background:#fffdf8;color:#284c39;font-size:16px}
+.ra-tm-static .ra-tm-summary>div{padding:7px 8px}
+.ra-tm-static .ra-tm-summary strong{font-size:24px}
+.ra-tm-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;margin:0 0 10px}
+.ra-tm-calendar-grid .ra-month-day{width:100%;min-width:0;min-height:54px;padding:5px 1px;cursor:pointer;gap:2px;box-shadow:none}
+.ra-tm-calendar-grid .ra-month-day b{font-size:13px;font-weight:600;line-height:1.2}
+.ra-tm-calendar-grid .ra-month-day span,.ra-tm-calendar-grid .ra-month-day small{font-size:10px;line-height:1.2;white-space:nowrap;color:inherit}
+.ra-tm-calendar-grid .ra-month-day small{opacity:.86}
+.ra-tm-calendar-grid .ra-month-day[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #bc9a57}
+.ra-tm-calendar-grid .ra-month-day.today{outline:none;box-shadow:inset 0 0 0 2px #bc9a57}
+.ra-tm-static .ra-tm-hint{margin:8px 0!important;line-height:1.4}
+.ra-tm-day-detail{border:1px solid #dedfd3;border-radius:12px;padding:10px;background:#f3f1e8;margin:8px 0}
+.ra-tm-day-detail[hidden]{display:none}
+.ra-tm-day-detail h4{margin:0 0 6px;font-size:14px}
+.ra-tm-day-detail>div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #dedfd3;font-size:12px}
+.ra-tm-day-detail>div:last-child{border-bottom:0}
+.ra-tm-static .ra-tm-demo{margin-top:8px!important}
+@media(max-width:767px){#modal:has(.ra-tm-static){max-height:92dvh!important;height:auto!important;padding:14px 12px max(16px,env(safe-area-inset-bottom))!important}.ra-tm-calendar-grid{gap:3px}.ra-tm-calendar-grid .ra-month-day{min-height:48px}.ra-tm-calendar-grid .ra-month-day span,.ra-tm-calendar-grid .ra-month-day small{font-size:9px}.ra-tm-static .ra-tm-summary strong{font-size:23px}}
+</style>
+<style>
+/* Calendar workload accents: only the manager's static month. */
+.ra-tm-calendar-grid .ra-month-day.working.ra-tm-light-shift{background:#e8e4d4;border:1px solid #aeb8a1;color:#284c39}
+.ra-tm-static .ra-tm-legend i.light-shift{background:#e8e4d4;border:1px solid #aeb8a1}
+</style>
+</head>
+<body>
+<div id="korrestBoot" aria-label="Загрузка KORREST AI">
+  <div class="kb-wrap">
+    <div class="kb-mark">K</div>
+    <div class="kb-brand">KORREST AI</div>
+    <div class="kb-product">Департамент Сервиса</div>
+    <div class="kb-rule"></div>
+    <div class="kb-status">Подготавливаем рабочее пространство</div>
+  </div>
+</div>
+<script>
+(function(){
+  const boot=document.getElementById('korrestBoot');
+  const started=Date.now();let closed=false;
+  function ready(){
+    if(closed||!boot)return;
+    const appReady=document.getElementById('root')?.children.length>0;
+    const introReady=document.getElementById('raProductIntro')?.classList.contains('show');
+    if(!appReady&&!introReady&&Date.now()-started<3500)return;
+    const wait=Math.max(0,120-(Date.now()-started));
+    closed=true;
+    setTimeout(()=>{boot.classList.add('kb-hide');setTimeout(()=>boot.remove(),220)},wait);
+  }
+  const probe=setInterval(()=>{ready();if(closed)clearInterval(probe)},60);
+  setTimeout(ready,3600);
+})();
+</script>
+<div class="app">
+<header class="top">
+<button class="brand" onclick="goRoles()"><span class="logo">K</span><span><b>KORREST AI</b><small>ЛИПА · УЧЕБНЫЙ РЕСТОРАН</small></span></button>
+<div class="top-actions"><button class="rolebtn" id="roleBtn" onclick="goRoles()"></button><div class="avatar" id="topAvatar">K</div></div>
+</header>
+<main id="root"></main>
+<nav class="nav" id="nav"></nav>
+</div>
+<div class="modal-wrap" id="modalWrap" onclick="backdropClose(event)"><div class="modal" id="modal"></div></div>
+<script src="product-data.js?v=1"></script>
+<script src="app1.js?v=20261124-role-2"></script><script src="app2.js?v=20261124-ux-1"></script><script src="app3.js?v=20260909-1210"></script><script src="app4.js?v=20261204-manager-nav-8"></script><script src="app5.js?v=20260909-1210"></script><script src="app6.js?v=20261124-native-2"></script><script src="app7.js?v=20260909-1210"></script><script src="app8.js?v=20261124-direct"></script><script src="app9.js?v=20261124-stable-1"></script><script src="app10.js?v=20261124-stable-1"></script><script src="app11.js?v=20260909-1210"></script><script src="app12.js?v=20260909-1210"></script><script src="app13.js?v=20261125-cycle-1"></script><script src="app14.js?v=20261125-cycle-1"></script><script src="app15.js?v=20261124-workflow-2"></script><script src="app17.js?v=20261125-cycle-1"></script><script src="app16.js?v=20261124-v5"></script><script src="app18.js?v=20261125-cycle-1"></script><script src="employee-tap-fix.js?v=20261124-stable-1"></script><script src="tour-fix.js?v=20261117-ipad-bounds-1"></script><script src="sales-finale.js?v=20261124-v2"></script><script src="about-contact.js?v=20261125-telegram"></script>
+<!-- PUBLIC PRESENTATION MODE: each visitor's demo tasks and test results stay in their own browser.
+     Do not load the shared Firestore bridge: another visitor must not reset a live presentation. -->
+<script src="mobile-stable-20261124.js?v=1"></script>
+<script src="shift-checklists.js?v=1"></script>
+<script src="shift-operations.js?v=20261204-team-colors-11"></script>
+<script src="dish-training.js?v=20261125-cycle-1"></script>
+<script src="learning-workflow.js?v=3"></script><script src="role-scenarios.js?v=20261125-cycle-1"></script><script src="self-learning.js?v=20261125-cycle-1"></script><script src="pencil-guide.js?v=20261204-mobile-guide-3"></script><script src="native-guide.js?v=20261204-manager-nav-8"></script>
+<script src="product-workspace.js?v=1"></script>
+</body>
+</html>
