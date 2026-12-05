@@ -1,0 +1,8 @@
+/* Product-only styling, keeping the established Academy palette and typography. */
+#raDemoLaunch,.tour-launch {display:none!important}
+.lipa-workspace-note{margin-top:12px;line-height:1.55}
+.lipa-role-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lipa-menu-card .photo{min-height:84px;display:grid;place-items:center;position:relative;background:var(--card,#f3eee4)}
+.lipa-menu-card .photo .lipa-menu-mark{font-size:30px;font-weight:800;color:#807a6d}
+.lipa-knowledge .fact{margin:8px 0}
+.lipa-knowledge .fact b{line-height:1.55}
