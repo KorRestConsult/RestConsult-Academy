@@ -212,5 +212,8 @@ body.ra-free-navigation:not(.ra-native-guided) .ra-tour:not(.show),body.ra-free-
 <script src="dish-training.js?v=20261125-cycle-1"></script>
 <script src="learning-workflow.js?v=3"></script><script src="role-scenarios.js?v=20261125-cycle-1"></script><script src="self-learning.js?v=20261125-cycle-1"></script><script src="pencil-guide.js?v=20261204-mobile-guide-3"></script><script src="native-guide.js?v=20261204-manager-nav-8"></script>
 <script src="product-workspace.js?v=1"></script>
+<!-- Temporary legacy entry: do not navigate from the training restaurant to the guest presentation. -->
+<style>.lipa-role-links{display:none!important}</style>
+<script>window.RASalesIntro={show:()=>goRoles(),hide:()=>{}};window.restartAcademyTour=()=>goRoles();</script>
 </body>
 </html>
